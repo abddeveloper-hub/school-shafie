@@ -294,33 +294,32 @@ document.addEventListener('DOMContentLoaded', () => {
 // SEEKERS-STYLE KNOWLEDGE HUB FEATURES
 // =========================================
 document.addEventListener('DOMContentLoaded', () => {
-    const coursesData = [
-        { title: 'Safinat al-Naja: Essentials of Shafi\'i Fiqh', track: 'fiqh', trackLabel: 'Shafi\'i Fiqh', format: 'On-Demand', level: 'Beginner', scholar: 'Shaykh Ahmad al-Shafi\'i', duration: '8 Weeks' },
-        { title: 'Matn Abi Shuja\': Complete Jurisprudence', track: 'fiqh', trackLabel: 'Shafi\'i Fiqh', format: 'Live', level: 'Intermediate', scholar: 'Ustadha Maryam Yusuf', duration: '12 Weeks' },
-        { title: 'Tajwid & Quranic Recitation Mastery', track: 'quran', trackLabel: 'Quranic Studies', format: 'Live', level: 'All Levels', scholar: 'Qari Ibrahim Hasan', duration: '10 Weeks' },
-        { title: 'Tafsir of Juz Amma: Spiritual Reflections', track: 'quran', trackLabel: 'Quranic Studies', format: 'On-Demand', level: 'Beginner', scholar: 'Shaykh Bilal Mansoor', duration: '6 Weeks' },
-        { title: 'Classical Arabic Grammar (Al-Ajurrumiyyah)', track: 'arabic', trackLabel: 'Arabic', format: 'On-Demand', level: 'Beginner', scholar: 'Ustadh Tariq Zayd', duration: '10 Weeks' },
-        { title: 'Youth Foundations: Faith, Character & Identity', track: 'youth', trackLabel: 'Youth', format: 'Live', level: 'Ages 13-18', scholar: 'Ustadha Amina Kareem', duration: '6 Weeks' }
-    ];
+    let coursesData = JSON.parse(localStorage.getItem('shafii_courses') || '[]');
+    let answersData = JSON.parse(localStorage.getItem('shafii_answers') || '[]');
+    let podcastsData = JSON.parse(localStorage.getItem('shafii_podcasts') || '[]');
+    let articlesData = JSON.parse(localStorage.getItem('shafii_articles') || '[]');
 
-    const answersData = [
-        { topic: 'Purification', question: 'Does touching one\'s skin break wudu in the Shafi\'i school?', answer: 'In the Shafi\'i madhhab, direct skin-to-skin contact without a barrier between a man and a non-mahram woman breaks wudu for both parties. Contact with a mahram or through clothing does not break wudu.', scholar: 'Answered by Shaykh Ahmad al-Shafi\'i' },
-        { topic: 'Prayer', question: 'Is reciting the Bismillah aloud required in loud prayers?', answer: 'In the Shafi\'i school, Bismillahir-Rahmanir-Rahim is considered the first verse of Surah al-Fatihah, so it is recited aloud in the loud prayers (Fajr, Maghrib, and Isha) before al-Fatihah.', scholar: 'Answered by Ustadha Maryam Yusuf' },
-        { topic: 'Transactions', question: 'When is Zakat due on savings and gold?', answer: 'Zakat becomes obligatory once your zakatable wealth reaches the nisab threshold (equivalent to 85 grams of gold or 595 grams of silver) and remains at or above that threshold for one full lunar year (hawl).', scholar: 'Answered by Shaykh Bilal Mansoor' },
-        { topic: 'Family', question: 'How does Islam balance obedience to parents with personal boundaries?', answer: 'Birr al-walidayn (excellence to parents) is among the greatest obligations. One must always speak with gentleness and serve them, while respectfully declining anything that contradicts sacred law.', scholar: 'Answered by Ustadha Amina Kareem' }
-    ];
-
-    const podcastsData = [
-        { show: 'Seekers Answers – Shafi\'i', title: 'Ep. 42: Practical Rulings on Traveler\'s Prayer (Qasr & Jam\')', host: 'Shaykh Ahmad al-Shafi\'i', duration: '28:15' },
-        { show: 'Quran Tafsir', title: 'Ep. 19: Lessons of Patience from Surah Yusuf', host: 'Shaykh Bilal Mansoor', duration: '34:40' },
-        { show: 'Spiritual Counsel', title: 'Ep. 11: Guarding the Heart in the Digital Age', host: 'Ustadha Amina Kareem', duration: '22:50' }
-    ];
-
-    const articlesData = [
-        { tag: 'Spirituality', title: 'The Etiquette of Seeking Sacred Knowledge', author: 'Shaykh Ahmad al-Shafi\'i', readTime: '5 min read', excerpt: 'Imam al-Shafi\'i famously outlined six conditions for attaining knowledge: intelligence, eagerness, effort, sufficiency, companionship of a teacher, and time.', body: ['Imam al-Shafi\'i (may Allah have mercy on him) reminded students that sacred knowledge is not merely information—it is a light placed in the heart.', 'To benefit from classes, a seeker must approach with humility, consistency, and sincere intention (niyyah) to act upon what is learned.', 'Even 20 minutes of daily structured study, paired with regular review, builds a lasting foundation over the years.'] },
-        { tag: 'Shafi\'i Fiqh', title: 'Why Follow a Madhhab in the Modern World?', author: 'Ustadha Maryam Yusuf', readTime: '6 min read', excerpt: 'Following a classical legal school provides methodological consistency, scholarly accountability, and protection from selective opinion-shopping.', body: ['A madhhab is not a barrier to the Quran and Sunnah; rather, it is the time-tested methodology of understanding them.', 'The Shafi\'i school, founded by Imam Muhammad ibn Idris al-Shafi\'i, synthesized the textual traditions of Madinah with the legal reasoning of Iraq.'] },
-        { tag: 'Community', title: 'Reviving the Sunnah of Neighborly Care', author: 'Ustadha Amina Kareem', readTime: '4 min read', excerpt: 'Small acts of kindness toward neighbors—Muslim and non-Muslim alike—are a cornerstone of prophetic character.', body: ['The Prophet (peace and blessings be upon him) emphasized the rights of neighbors so frequently that the Companions thought neighbors might be included in inheritance.', 'Checking in on elderly neighbors, sharing a meal, and maintaining a warm greeting transform entire communities.'] }
-    ];
+    async function syncFromFirestore() {
+        const fb = window.shafiiFirebase;
+        if (!fb?.db) return;
+        try {
+            const [cSnap, aSnap, pSnap, arSnap] = await Promise.all([
+                fb.getDocs(fb.collection(fb.db, 'courses')),
+                fb.getDocs(fb.collection(fb.db, 'answers')),
+                fb.getDocs(fb.collection(fb.db, 'podcasts')),
+                fb.getDocs(fb.collection(fb.db, 'articles'))
+            ]);
+            if (!cSnap.empty) coursesData = cSnap.docs.map(d => d.data());
+            if (!aSnap.empty) answersData = aSnap.docs.map(d => d.data());
+            if (!pSnap.empty) podcastsData = pSnap.docs.map(d => d.data());
+            if (!arSnap.empty) articlesData = arSnap.docs.map(d => d.data());
+            renderCatalog();
+            renderAnswers();
+        } catch (err) {
+            console.warn('Firestore sync skipped:', err.message);
+        }
+    }
+    syncFromFirestore();
 
     // --- Course Catalog ---
     const catalogGrid = document.getElementById('catalog-grid');
