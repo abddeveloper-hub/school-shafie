@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | The Shafi'i School</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-wrap { max-width: 1200px; margin: 6.5rem auto 4rem; padding: 0 5%; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+        .admin-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .admin-panel { display: none; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.75rem; box-shadow: var(--shadow-sm); }
+        .admin-panel.active { display: block; }
+        .admin-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2rem; align-items: start; }
+        .admin-list { display: flex; flex-direction: column; gap: 0.85rem; }
+        .admin-item { border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; background: #F8FAFC; }
+        .admin-item h4 { font-size: 1rem; margin-bottom: 0.25rem; }
+        .admin-item p { font-size: 0.88rem; color: var(--text-mid); }
+        .btn-danger { background: #DC2626; color: #fff; border: none; padding: 0.4rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
+        @media (max-width: 850px) { .admin-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-container">
+            <a href="index.html" class="logo">
+                <i class="fa-solid fa-book-open" style="color: var(--green-primary); margin-right: 8px;"></i>
+                <span style="color: var(--gold-primary);">SHAFI'I</span>&nbsp;<span style="color: var(--green-primary);">ADMIN</span>
+            </a>
+        </div>
+        <a href="index.html" class="btn btn-gold"><i class="fa-solid fa-arrow-left"></i> Back to Site</a>
+    </nav>
+
+    <main class="admin-wrap">
+        <div class="admin-header">
+            <div>
+                <span class="section-tag">Management</span>
+                <h1>Admin Dashboard</h1>
+            </div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="filter-tab active" data-tab="courses">Courses</button>
+            <button class="filter-tab" data-tab="answers">Answers &amp; Q&amp;A</button>
+            <button class="filter-tab" data-tab="articles">Articles</button>
+        </div>
+
+        <!-- Courses Panel -->
+        <section class="admin-panel active" id="panel-courses">
+            <div class="admin-grid">
+                <form id="admin-course-form">
+                    <h3>Add New Course</h3>
+                    <div class="form-group"><label>Course Title</label><input type="text" id="ac-title" required></div>
+                    <div class="form-group"><label>Track</label>
+                        <select id="ac-track">
+                            <option value="fiqh">Shafi'i Fiqh</option>
+                            <option value="quran">Quranic Studies</option>
+                            <option value="arabic">Arabic</option>
+                            <option value="youth">Youth</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Format</label>
+                        <select id="ac-format"><option value="On-Demand">On-Demand</option><option value="Live">Live</option></select>
+                    </div>
+                    <div class="form-group"><label>Level</label><input type="text" id="ac-level" placeholder="e.g. Beginner" required></div>
+                    <div class="form-group"><label>Scholar</label><input type="text" id="ac-scholar" required></div>
+                    <div class="form-group"><label>Duration</label><input type="text" id="ac-duration" placeholder="e.g. 8 Weeks" required></div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Add Course</button>
+                </form>
+                <div>
+                    <h3 style="margin-bottom:1rem;">Existing Courses</h3>
+                    <div class="admin-list" id="admin-courses-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Answers Panel -->
+        <section class="admin-panel" id="panel-answers">
+            <div class="admin-grid">
+                <form id="admin-answer-form">
+                    <h3>Publish New Answer</h3>
+                    <div class="form-group"><label>Topic</label>
+                        <select id="aa-topic">
+                            <option value="Purification">Purification</option>
+                            <option value="Prayer">Prayer</option>
+                            <option value="Transactions">Transactions</option>
+                            <option value="Family">Family</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Question</label><input type="text" id="aa-question" required></div>
+                    <div class="form-group"><label>Scholarly Answer</label><textarea id="aa-answer" rows="4" required></textarea></div>
+                    <div class="form-group"><label>Scholar Name</label><input type="text" id="aa-scholar" placeholder="Answered by Shaykh..." required></div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Publish Answer</button>
+                </form>
+                <div>
+                    <h3 style="margin-bottom:1rem;">Published Answers</h3>
+                    <div class="admin-list" id="admin-answers-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Articles Panel -->
+        <section class="admin-panel" id="panel-articles">
+            <div class="admin-grid">
+                <form id="admin-article-form">
+                    <h3>Publish New Article</h3>
+                    <div class="form-group"><label>Tag</label><input type="text" id="ar-tag" placeholder="e.g. Spirituality" required></div>
+                    <div class="form-group"><label>Title</label><input type="text" id="ar-title" required></div>
+                    <div class="form-group"><label>Author</label><input type="text" id="ar-author" required></div>
+                    <div class="form-group"><label>Excerpt</label><textarea id="ar-excerpt" rows="3" required></textarea></div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Publish Article</button>
+                </form>
+                <div>
+                    <h3 style="margin-bottom:1rem;">Published Articles</h3>
+                    <div class="admin-list" id="admin-articles-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const trackLabels = { fiqh: "Shafi'i Fiqh", quran: 'Quranic Studies', arabic: 'Arabic', youth: 'Youth' };
+
+        document.querySelectorAll('.admin-tabs .filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tabs .filter-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        function getStore(key, fallback = []) {
+            try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+        }
+        function setStore(key, val) {
+            localStorage.setItem(key, JSON.stringify(val));
+        }
+
+        function renderAdminLists() {
+            const courses = getStore('shafii_courses');
+            document.getElementById('admin-courses-list').innerHTML = courses.length
+                ? courses.map((c, i) => `<div class="admin-item"><div><h4>${c.title}</h4><p>${c.trackLabel} • ${c.format} • ${c.scholar}</p></div><button class="btn-danger" onclick="delItem('shafii_courses', ${i})">Delete</button></div>`).join('')
+                : '<p style="color:var(--text-mid)">No custom courses added yet. Add one on the left.</p>';
+
+            const answers = getStore('shafii_answers');
+            document.getElementById('admin-answers-list').innerHTML = answers.length
+                ? answers.map((a, i) => `<div class="admin-item"><div><h4>${a.question}</h4><p>${a.topic} • ${a.scholar}</p></div><button class="btn-danger" onclick="delItem('shafii_answers', ${i})">Delete</button></div>`).join('')
+                : '<p style="color:var(--text-mid)">No custom answers added yet.</p>';
+
+            const articles = getStore('shafii_articles');
+            document.getElementById('admin-articles-list').innerHTML = articles.length
+                ? articles.map((ar, i) => `<div class="admin-item"><div><h4>${ar.title}</h4><p>${ar.tag} • ${ar.author}</p></div><button class="btn-danger" onclick="delItem('shafii_articles', ${i})">Delete</button></div>`).join('')
+                : '<p style="color:var(--text-mid)">No custom articles added yet.</p>';
+        }
+
+        window.delItem = function(key, idx) {
+            const list = getStore(key);
+            list.splice(idx, 1);
+            setStore(key, list);
+            renderAdminLists();
+        };
+
+        document.getElementById('admin-course-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const track = document.getElementById('ac-track').value;
+            const list = getStore('shafii_courses');
+            list.unshift({
+                title: document.getElementById('ac-title').value,
+                track,
+                trackLabel: trackLabels[track],
+                format: document.getElementById('ac-format').value,
+                level: document.getElementById('ac-level').value,
+                scholar: document.getElementById('ac-scholar').value,
+                duration: document.getElementById('ac-duration').value
+            });
+            setStore('shafii_courses', list);
+            e.target.reset();
+            renderAdminLists();
+        });
+
+        document.getElementById('admin-answer-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const list = getStore('shafii_answers');
+            list.unshift({
+                topic: document.getElementById('aa-topic').value,
+                question: document.getElementById('aa-question').value,
+                answer: document.getElementById('aa-answer').value,
+                scholar: document.getElementById('aa-scholar').value
+            });
+            setStore('shafii_answers', list);
+            e.target.reset();
+            renderAdminLists();
+        });
+
+        document.getElementById('admin-article-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const list = getStore('shafii_articles');
+            const excerpt = document.getElementById('ar-excerpt').value;
+            list.unshift({
+                tag: document.getElementById('ar-tag').value,
+                title: document.getElementById('ar-title').value,
+                author: document.getElementById('ar-author').value,
+                readTime: '4 min read',
+                excerpt,
+                body: [excerpt]
+            });
+            setStore('shafii_articles', list);
+            e.target.reset();
+            renderAdminLists();
+        });
+
+        renderAdminLists();
+    </script>
+</body>
+</html>
