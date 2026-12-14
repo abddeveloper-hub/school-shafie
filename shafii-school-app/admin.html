@@ -25,6 +25,24 @@
     </style>
 </head>
 <body>
+    <div id="admin-login-screen" style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.5rem; background:var(--bg-light);">
+        <div style="background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:2rem; width:100%; max-width:400px; box-shadow:var(--shadow-md);">
+            <div style="text-align:center; margin-bottom:1.5rem;">
+                <i class="fa-solid fa-book-open" style="color:var(--green-primary); font-size:2rem; margin-bottom:0.5rem;"></i>
+                <h2>Admin Login</h2>
+                <p style="color:var(--text-mid); font-size:0.9rem;">Sign in to manage Shafi'i School content</p>
+            </div>
+            <form id="admin-login-form">
+                <div class="form-group"><label>Username</label><input type="text" id="login-user" placeholder="admin" required></div>
+                <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="Enter password" required></div>
+                <p id="login-error" style="color:#DC2626; font-size:0.85rem; display:none; margin-bottom:0.75rem;">Invalid username or password.</p>
+                <button type="submit" class="btn btn-gold" style="width:100%;">Sign In</button>
+            </form>
+            <p style="text-align:center; margin-top:1rem; font-size:0.82rem; color:var(--text-mid);">Default: <code>admin</code> / <code>shafii2026</code></p>
+        </div>
+    </div>
+
+    <div id="admin-dashboard" style="display:none;">
     <nav class="navbar">
         <div class="logo-container">
             <a href="index.html" class="logo">
@@ -32,7 +50,10 @@
                 <span style="color: var(--gold-primary);">SHAFI'I</span>&nbsp;<span style="color: var(--green-primary);">ADMIN</span>
             </a>
         </div>
-        <a href="index.html" class="btn btn-gold"><i class="fa-solid fa-arrow-left"></i> Back to Site</a>
+        <div style="display:flex; gap:0.75rem; align-items:center;">
+            <a href="index.html" class="btn btn-gold"><i class="fa-solid fa-arrow-left"></i> Back to Site</a>
+            <button type="button" id="admin-logout-btn" class="filter-tab">Logout</button>
+        </div>
     </nav>
 
     <main class="admin-wrap">
@@ -121,8 +142,32 @@
             </div>
         </section>
     </main>
+    </div>
 
     <script>
+        const loginScreen = document.getElementById('admin-login-screen');
+        const dashboard = document.getElementById('admin-dashboard');
+        function showDashboard() {
+            loginScreen.style.display = 'none';
+            dashboard.style.display = 'block';
+        }
+        if (sessionStorage.getItem('shafii_admin_auth') === '1') showDashboard();
+
+        document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value.trim();
+            const p = document.getElementById('login-pass').value;
+            if (u === 'admin' && p === 'shafii2026') {
+                sessionStorage.setItem('shafii_admin_auth', '1');
+                showDashboard();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        });
+        document.getElementById('admin-logout-btn').addEventListener('click', () => {
+            sessionStorage.removeItem('shafii_admin_auth');
+            location.reload();
+        });
         const trackLabels = { fiqh: "Shafi'i Fiqh", quran: 'Quranic Studies', arabic: 'Arabic', youth: 'Youth' };
 
         document.querySelectorAll('.admin-tabs .filter-tab').forEach(tab => {
