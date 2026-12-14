@@ -3,29 +3,29 @@
    ========================================== */
 
 :root {
-    --gold-primary: #C1AB26;
-    --gold-secondary: #EBD02E;
-    --gold-light: #FFED7E;
-    --gold-bright: #FFED09;
+    --gold-primary: #B48A2C;
+    --gold-secondary: #C59B27;
+    --gold-light: #F3E5AB;
+    --gold-bright: #D4AF37;
 
-    --green-dark: #04A984;
-    --green-primary: #05E0AF;
-    --green-light: #32FFD1;
-    --green-bright: #43FFC0;
+    --green-dark: #0B3B24;
+    --green-primary: #0F5132;
+    --green-light: #198754;
+    --green-bright: #1E6B45;
 
-    --text-dark: #E2E8E6;
-    --text-mid: #A8B5B0;
-    --text-light: #F5F5F5;
-    --bg-light: #161E1C;
-    --bg-white: #1E2924;
-    --bg-dark: #0A1A16;
-    --shadow-sm: 0 4px 12px rgba(0,0,0,0.25);
-    --shadow-md: 0 10px 30px rgba(0,0,0,0.35);
-    --shadow-lg: 0 20px 50px rgba(0,0,0,0.45);
-    --radius-sm: 10px;
-    --radius-md: 18px;
-    --radius-lg: 28px;
-    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --text-dark: #1E293B;
+    --text-mid: #475569;
+    --text-light: #0F172A;
+    --bg-light: #F8F7F4;
+    --bg-white: #FFFFFF;
+    --bg-dark: #0F291E;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ==========================================
@@ -39,9 +39,9 @@ body {
     background-color: var(--bg-light);
     line-height: 1.7;
     overflow-x: hidden;
-    color-scheme: dark;
+    color-scheme: light;
 }
-h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.2; color: var(--text-light); }
+h1, h2, h3, h4, h5 { font-family: 'Amiri', Georgia, serif; font-weight: 700; line-height: 1.25; color: var(--text-light); }
 img { max-width: 100%; }
 a { text-decoration: none; }
 ul { list-style: none; }
@@ -1712,4 +1712,147 @@ ul { list-style: none; }
     .donate-container {
         grid-template-columns: 1fr;
     }
+}
+
+
+/* ==========================================
+   SEEKERSGUIDANCE EDITORIAL LIGHT THEME OVERRIDES
+   ========================================== */
+.navbar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid #E2E8F0;
+    box-shadow: var(--shadow-sm);
+}
+.nav-links a {
+    color: var(--text-dark) !important;
+    font-weight: 500;
+}
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--green-primary) !important;
+}
+.nav-search-btn {
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+    color: var(--text-dark);
+}
+.hero {
+    background: linear-gradient(135deg, #0B3B24 0%, #14532D 60%, #1E6B45 100%) !important;
+    color: #FFFFFF;
+}
+.hero h1,
+.hero .subtitle,
+.hero .stat-num,
+.hero .stat-label {
+    color: #FFFFFF !important;
+}
+.hero-badge {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #F3E5AB !important;
+    border: 1px solid rgba(243, 229, 171, 0.35);
+}
+.btn-gold {
+    background: var(--gold-primary) !important;
+    color: #FFFFFF !important;
+    border: none;
+}
+.btn-gold:hover {
+    background: #9A7422 !important;
+}
+.btn-outline {
+    border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+    color: #FFFFFF !important;
+}
+.prayer-times-bar {
+    background: #FFFFFF !important;
+    border-bottom: 1px solid #E2E8F0;
+    color: var(--text-dark);
+}
+.prayer-label,
+.p-name,
+.p-time {
+    color: var(--text-dark) !important;
+}
+.catalog-section,
+.podcasts-section {
+    background: var(--bg-light) !important;
+}
+.answers-section,
+.articles-section {
+    background: #FFFFFF !important;
+}
+.catalog-card,
+.answer-item,
+.ask-question-card,
+.podcast-card,
+.article-card,
+.donate-card {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: var(--shadow-sm);
+}
+.filter-tab {
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+    color: var(--text-mid);
+}
+.filter-tab.active {
+    background: var(--green-primary);
+    color: #FFFFFF;
+    border-color: var(--green-primary);
+}
+.catalog-search-wrap,
+.answers-search-box {
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+}
+.catalog-search-wrap input,
+.catalog-search-wrap select,
+.answers-search-box input {
+    color: var(--text-dark);
+}
+.answer-question-btn {
+    color: var(--text-light) !important;
+}
+.donate-section {
+    background: linear-gradient(135deg, #F3F1EC 0%, #E8F3ED 100%) !important;
+}
+.donate-benefits li {
+    color: var(--text-dark) !important;
+}
+.donate-freq-toggle {
+    background: #F1F5F9;
+}
+.amount-btn {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: var(--text-dark);
+}
+.amount-btn.active {
+    background: var(--green-primary);
+    border-color: var(--green-primary);
+    color: #FFFFFF;
+}
+.footer {
+    background: #0B3B24 !important;
+    color: #E2E8F0 !important;
+}
+.footer h5,
+.footer a,
+.footer-tagline,
+.footer-copy {
+    color: #E2E8F0 !important;
+}
+.modal-box {
+    background: #FFFFFF;
+    color: var(--text-dark);
+}
+#global-search-input {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: var(--text-dark);
+}
+.search-result-item {
+    background: #F8FAFC;
+    color: var(--text-dark);
 }
