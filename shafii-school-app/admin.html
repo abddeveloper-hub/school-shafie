@@ -62,12 +62,20 @@
                 <span class="section-tag">Management</span>
                 <h1>Admin Dashboard</h1>
             </div>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Courses:</strong> <span id="stat-courses">0</span></div>
+                <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Answers:</strong> <span id="stat-answers">0</span></div>
+                <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Podcasts:</strong> <span id="stat-podcasts">0</span></div>
+                <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Articles:</strong> <span id="stat-articles">0</span></div>
+            </div>
         </div>
 
         <div class="admin-tabs">
-            <button class="filter-tab active" data-tab="courses">Courses</button>
+            <button class="filter-tab active" data-tab="courses">Courses &amp; Syllabus</button>
             <button class="filter-tab" data-tab="answers">Answers &amp; Q&amp;A</button>
-            <button class="filter-tab" data-tab="articles">Articles</button>
+            <button class="filter-tab" data-tab="podcasts">Podcasts &amp; Audio</button>
+            <button class="filter-tab" data-tab="articles">Articles &amp; Media</button>
+            <button class="filter-tab" data-tab="events">Events</button>
         </div>
 
         <!-- Courses Panel -->
@@ -90,6 +98,7 @@
                     <div class="form-group"><label>Level</label><input type="text" id="ac-level" placeholder="e.g. Beginner" required></div>
                     <div class="form-group"><label>Scholar</label><input type="text" id="ac-scholar" required></div>
                     <div class="form-group"><label>Duration</label><input type="text" id="ac-duration" placeholder="e.g. 8 Weeks" required></div>
+                    <div class="form-group"><label>Upload Syllabus (PDF)</label><input type="file" id="ac-syllabus" accept=".pdf"></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Add Course</button>
                 </form>
                 <div>
@@ -124,6 +133,25 @@
             </div>
         </section>
 
+        <!-- Podcasts Panel -->
+        <section class="admin-panel" id="panel-podcasts">
+            <div class="admin-grid">
+                <form id="admin-podcast-form">
+                    <h3>Upload Podcast Episode</h3>
+                    <div class="form-group"><label>Show Name</label><input type="text" id="ap-show" placeholder="e.g. Seekers Answers – Shafi'i" required></div>
+                    <div class="form-group"><label>Episode Title</label><input type="text" id="ap-title" required></div>
+                    <div class="form-group"><label>Host / Scholar</label><input type="text" id="ap-host" required></div>
+                    <div class="form-group"><label>Duration</label><input type="text" id="ap-duration" placeholder="e.g. 28:15" required></div>
+                    <div class="form-group"><label>Upload Audio File (MP3/WAV)</label><input type="file" id="ap-file" accept="audio/*"></div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Publish Episode</button>
+                </form>
+                <div>
+                    <h3 style="margin-bottom:1rem;">Published Episodes</h3>
+                    <div class="admin-list" id="admin-podcasts-list"></div>
+                </div>
+            </div>
+        </section>
+
         <!-- Articles Panel -->
         <section class="admin-panel" id="panel-articles">
             <div class="admin-grid">
@@ -132,12 +160,30 @@
                     <div class="form-group"><label>Tag</label><input type="text" id="ar-tag" placeholder="e.g. Spirituality" required></div>
                     <div class="form-group"><label>Title</label><input type="text" id="ar-title" required></div>
                     <div class="form-group"><label>Author</label><input type="text" id="ar-author" required></div>
-                    <div class="form-group"><label>Excerpt</label><textarea id="ar-excerpt" rows="3" required></textarea></div>
+                    <div class="form-group"><label>Cover Image</label><input type="file" id="ar-image" accept="image/*"></div>
+                    <div class="form-group"><label>Excerpt / Body</label><textarea id="ar-excerpt" rows="4" required></textarea></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Publish Article</button>
                 </form>
                 <div>
                     <h3 style="margin-bottom:1rem;">Published Articles</h3>
                     <div class="admin-list" id="admin-articles-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events Panel -->
+        <section class="admin-panel" id="panel-events">
+            <div class="admin-grid">
+                <form id="admin-event-form">
+                    <h3>Add Upcoming Event</h3>
+                    <div class="form-group"><label>Event Title</label><input type="text" id="ae-title" required></div>
+                    <div class="form-group"><label>Date &amp; Time</label><input type="text" id="ae-date" placeholder="e.g. Dec 20, 2026 • 7:00 PM" required></div>
+                    <div class="form-group"><label>Location / Online Link</label><input type="text" id="ae-location" placeholder="Online / Main Hall" required></div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Add Event</button>
+                </form>
+                <div>
+                    <h3 style="margin-bottom:1rem;">Upcoming Events</h3>
+                    <div class="admin-list" id="admin-events-list"></div>
                 </div>
             </div>
         </section>
@@ -188,19 +234,33 @@
 
         function renderAdminLists() {
             const courses = getStore('shafii_courses');
+            document.getElementById('stat-courses').textContent = courses.length;
             document.getElementById('admin-courses-list').innerHTML = courses.length
-                ? courses.map((c, i) => `<div class="admin-item"><div><h4>${c.title}</h4><p>${c.trackLabel} • ${c.format} • ${c.scholar}</p></div><button class="btn-danger" onclick="delItem('shafii_courses', ${i})">Delete</button></div>`).join('')
+                ? courses.map((c, i) => `<div class="admin-item"><div><h4>${c.title}</h4><p>${c.trackLabel} • ${c.format} • ${c.scholar}${c.syllabus ? ' • PDF: ' + c.syllabus : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_courses', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom courses added yet. Add one on the left.</p>';
 
             const answers = getStore('shafii_answers');
+            document.getElementById('stat-answers').textContent = answers.length;
             document.getElementById('admin-answers-list').innerHTML = answers.length
                 ? answers.map((a, i) => `<div class="admin-item"><div><h4>${a.question}</h4><p>${a.topic} • ${a.scholar}</p></div><button class="btn-danger" onclick="delItem('shafii_answers', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom answers added yet.</p>';
 
+            const podcasts = getStore('shafii_podcasts');
+            document.getElementById('stat-podcasts').textContent = podcasts.length;
+            document.getElementById('admin-podcasts-list').innerHTML = podcasts.length
+                ? podcasts.map((p, i) => `<div class="admin-item"><div><h4>${p.title}</h4><p>${p.show} • ${p.host} • ${p.duration}${p.fileName ? ' • Audio: ' + p.fileName : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_podcasts', ${i})">Delete</button></div>`).join('')
+                : '<p style="color:var(--text-mid)">No custom podcast episodes uploaded yet.</p>';
+
             const articles = getStore('shafii_articles');
+            document.getElementById('stat-articles').textContent = articles.length;
             document.getElementById('admin-articles-list').innerHTML = articles.length
-                ? articles.map((ar, i) => `<div class="admin-item"><div><h4>${ar.title}</h4><p>${ar.tag} • ${ar.author}</p></div><button class="btn-danger" onclick="delItem('shafii_articles', ${i})">Delete</button></div>`).join('')
+                ? articles.map((ar, i) => `<div class="admin-item"><div><h4>${ar.title}</h4><p>${ar.tag} • ${ar.author}${ar.imageName ? ' • Image: ' + ar.imageName : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_articles', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom articles added yet.</p>';
+
+            const events = getStore('shafii_events');
+            document.getElementById('admin-events-list').innerHTML = events.length
+                ? events.map((ev, i) => `<div class="admin-item"><div><h4>${ev.title}</h4><p>${ev.date} • ${ev.location}</p></div><button class="btn-danger" onclick="delItem('shafii_events', ${i})">Delete</button></div>`).join('')
+                : '<p style="color:var(--text-mid)">No custom events added yet.</p>';
         }
 
         window.delItem = function(key, idx) {
@@ -221,7 +281,8 @@
                 format: document.getElementById('ac-format').value,
                 level: document.getElementById('ac-level').value,
                 scholar: document.getElementById('ac-scholar').value,
-                duration: document.getElementById('ac-duration').value
+                duration: document.getElementById('ac-duration').value,
+                syllabus: document.getElementById('ac-syllabus').files[0]?.name || ''
             });
             setStore('shafii_courses', list);
             e.target.reset();
@@ -242,6 +303,21 @@
             renderAdminLists();
         });
 
+        document.getElementById('admin-podcast-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const list = getStore('shafii_podcasts');
+            list.unshift({
+                show: document.getElementById('ap-show').value,
+                title: document.getElementById('ap-title').value,
+                host: document.getElementById('ap-host').value,
+                duration: document.getElementById('ap-duration').value,
+                fileName: document.getElementById('ap-file').files[0]?.name || ''
+            });
+            setStore('shafii_podcasts', list);
+            e.target.reset();
+            renderAdminLists();
+        });
+
         document.getElementById('admin-article-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const list = getStore('shafii_articles');
@@ -250,11 +326,25 @@
                 tag: document.getElementById('ar-tag').value,
                 title: document.getElementById('ar-title').value,
                 author: document.getElementById('ar-author').value,
+                imageName: document.getElementById('ar-image').files[0]?.name || '',
                 readTime: '4 min read',
                 excerpt,
                 body: [excerpt]
             });
             setStore('shafii_articles', list);
+            e.target.reset();
+            renderAdminLists();
+        });
+
+        document.getElementById('admin-event-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const list = getStore('shafii_events');
+            list.unshift({
+                title: document.getElementById('ae-title').value,
+                date: document.getElementById('ae-date').value,
+                location: document.getElementById('ae-location').value
+            });
+            setStore('shafii_events', list);
             e.target.reset();
             renderAdminLists();
         });
