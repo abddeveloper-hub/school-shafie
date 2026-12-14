@@ -1,3 +1,13 @@
+const readLocalList = (key) => {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+    } catch { return []; }
+};
+const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // =========================================
@@ -224,14 +234,17 @@ document.addEventListener('DOMContentLoaded', () => {
     form?.addEventListener('submit', (e) => {
         e.preventDefault();
         const btn = document.getElementById('enroll-submit');
+        const requests = readLocalList('shafii_enrollments');
+        requests.unshift({ name: document.getElementById('enroll-name').value.trim(), email: document.getElementById('enroll-email').value.trim(), phone: document.getElementById('enroll-phone').value.trim(), course: document.getElementById('enroll-program').value, level: document.getElementById('enroll-level').value, message: document.getElementById('enroll-message').value.trim(), createdAt: new Date().toISOString() });
+        try { localStorage.setItem('shafii_enrollments', JSON.stringify(requests)); }
+        catch { window.alert('Unable to save your request in this browser. Please contact the school directly.'); return; }
         btn.textContent = 'Sending...';
         btn.disabled = true;
-        setTimeout(() => {
-            document.getElementById('form-success').style.display = 'block';
-            form.reset();
-            btn.innerHTML = 'Submit Enrollment Request <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i>';
-            btn.disabled = false;
-        }, 1500);
+        document.getElementById('form-success').innerHTML = '<i class="fa-solid fa-circle-check"></i> Request saved in this browser. To ensure the school receives it, please also email admissions.';
+        document.getElementById('form-success').style.display = 'block';
+        form.reset();
+        btn.innerHTML = 'Submit Enrollment Request <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i>';
+        btn.disabled = false;
     });
 
     // =========================================
@@ -319,7 +332,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!catalogGrid) return;
         const q = (catalogSearch?.value || '').toLowerCase();
         const fmt = catalogFormat?.value || 'all';
-        const filtered = coursesData.filter(c => {
+        const allCourses = [...coursesData, ...readLocalList('shafii_courses')];
+        const filtered = allCourses.filter(c => {
             const matchTrack = activeTrack === 'all' || c.track === activeTrack;
             const matchFmt = fmt === 'all' || c.format === fmt;
             const matchQ = c.title.toLowerCase().includes(q) || c.scholar.toLowerCase().includes(q);
@@ -329,18 +343,18 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="catalog-card">
                 <div>
                     <div class="catalog-badges">
-                        <span class="badge-track">${c.trackLabel}</span>
-                        <span class="badge-format">${c.format}</span>
+                        <span class="badge-track">${escapeHtml(c.trackLabel)}</span>
+                        <span class="badge-format">${escapeHtml(c.format)}</span>
                     </div>
-                    <h3>${c.title}</h3>
-                    <p><i class="fa-solid fa-chalkboard-user"></i> ${c.scholar}</p>
+                    <h3>${escapeHtml(c.title)}</h3>
+                    <p><i class="fa-solid fa-chalkboard-user"></i> ${escapeHtml(c.scholar)}</p>
                 </div>
                 <div>
                     <div class="catalog-meta">
-                        <span><i class="fa-solid fa-layer-group"></i> ${c.level}</span>
-                        <span><i class="fa-regular fa-clock"></i> ${c.duration}</span>
+                        <span><i class="fa-solid fa-layer-group"></i> ${escapeHtml(c.level)}</span>
+                        <span><i class="fa-regular fa-clock"></i> ${escapeHtml(c.duration)}</span>
                     </div>
-                    <button class="btn btn-gold catalog-enroll-btn" data-course="${c.title}" style="width:100%; margin-top:0.85rem;">Enroll Free</button>
+                    <button class="btn btn-gold catalog-enroll-btn" data-course="${escapeHtml(c.title)}" style="width:100%; margin-top:0.85rem;">Enroll Free</button>
                 </div>
             </div>
         `).join('') : '<p style="color:var(--text-mid);">No courses match your filter.</p>';
@@ -364,6 +378,29 @@ document.addEventListener('DOMContentLoaded', () => {
     catalogFormat?.addEventListener('change', renderCatalog);
     renderCatalog();
 
+    const eventsGrid = document.getElementById('public-events-grid');
+    if (eventsGrid) {
+        const events = readLocalList('shafii_events');
+        eventsGrid.innerHTML = events.length ? events.map(event => `
+            <article class="event-card">
+                <div class="event-date-badge"><span class="event-day"><i class="fa-regular fa-calendar"></i></span><span class="event-month">Event</span></div>
+                <div class="event-info"><div class="event-tag new">Announcement</div><h4>${escapeHtml(event.title)}</h4><p>${escapeHtml(event.description || '')}</p><div class="event-meta"><i class="fa-regular fa-clock"></i> ${escapeHtml(event.date)} &nbsp;|&nbsp; <i class="fa-solid fa-globe"></i> ${escapeHtml(event.location)}</div></div>
+                <a class="btn btn-program event-btn" href="#enrollment">Learn more</a>
+            </article>`).join('') : '<p class="empty-state">New event dates will be announced here soon.</p>';
+    }
+
+    const facultyGrid = document.getElementById('public-faculty-grid');
+    if (facultyGrid) {
+        facultyGrid.insertAdjacentHTML('beforeend', readLocalList('shafii_scholars').map(scholar => `
+            <article class="faculty-card">
+                <div class="faculty-avatar"><div class="avatar-placeholder"><i class="fa-solid fa-user-tie"></i></div></div>
+                <h3>${escapeHtml(scholar.name)}</h3>
+                <div class="faculty-title">${escapeHtml(scholar.role)}</div>
+                <p class="faculty-bio">${escapeHtml(scholar.bio)}</p>
+                <div class="faculty-tags"><span>${escapeHtml(scholar.specialty)}</span></div>
+            </article>`).join(''));
+    }
+
     // --- Answers (Fatwa & Q&A) ---
     const answersList = document.getElementById('answers-list');
     const answersSearch = document.getElementById('answers-search');
@@ -372,7 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderAnswers() {
         if (!answersList) return;
         const q = (answersSearch?.value || '').toLowerCase();
-        const filtered = answersData.filter(a => {
+        const filtered = [...answersData, ...readLocalList('shafii_answers')].filter(a => {
             const matchTopic = activeTopic === 'all' || a.topic === activeTopic;
             const matchQ = a.question.toLowerCase().includes(q) || a.answer.toLowerCase().includes(q);
             return matchTopic && matchQ;
@@ -380,12 +417,12 @@ document.addEventListener('DOMContentLoaded', () => {
         answersList.innerHTML = filtered.length ? filtered.map((a, idx) => `
             <div class="answer-item ${idx === 0 ? 'open' : ''}">
                 <button class="answer-question-btn" type="button">
-                    <span>${a.question}</span>
+                    <span>${escapeHtml(a.question)}</span>
                     <i class="fa-solid fa-chevron-down"></i>
                 </button>
                 <div class="answer-body">
-                    <p>${a.answer}</p>
-                    <div class="answer-scholar">${a.scholar} &bull; ${a.topic}</div>
+                    <p>${escapeHtml(a.answer)}</p>
+                    <div class="answer-scholar">${escapeHtml(a.scholar)} &bull; ${escapeHtml(a.topic)}</div>
                 </div>
             </div>
         `).join('') : '<p style="color:var(--text-mid);">No answers found for that query.</p>';
@@ -410,69 +447,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('ask-question-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
+        const questions = readLocalList('shafii_questions');
+        questions.unshift({ name: document.getElementById('qa-name').value.trim(), email: document.getElementById('qa-email').value.trim(), topic: document.getElementById('qa-topic').value, question: document.getElementById('qa-question').value.trim(), createdAt: new Date().toISOString() });
+        try { localStorage.setItem('shafii_questions', JSON.stringify(questions)); } catch { window.alert('Unable to save this question in this browser.'); return; }
         const msg = document.getElementById('qa-success-msg');
+        if (msg) msg.textContent = 'Question saved in this browser. The school is not notified automatically; please email info@shafiischool.com to receive a reply.';
         if (msg) msg.style.display = 'block';
         e.target.reset();
     });
 
     // --- Podcasts ---
     const podcastsGrid = document.getElementById('podcasts-grid');
-    let activeAudioInterval = null;
     if (podcastsGrid) {
-        podcastsGrid.innerHTML = podcastsData.map((p, i) => `
+        const allPodcasts = [...podcastsData, ...readLocalList('shafii_podcasts')];
+        podcastsGrid.innerHTML = allPodcasts.map((p, i) => `
             <div class="podcast-card" data-idx="${i}">
                 <div class="podcast-header">
-                    <button class="podcast-play-btn" type="button" aria-label="Play episode">
-                        <i class="fa-solid fa-play"></i>
-                    </button>
+                    ${p.audioUrl ? '' : '<span class="podcast-unavailable">Audio coming soon</span>'}
                     <div>
-                        <div class="podcast-show">${p.show}</div>
-                        <h4>${p.title}</h4>
+                        <div class="podcast-show">${escapeHtml(p.show)}</div>
+                        <h4>${escapeHtml(p.title)}</h4>
                     </div>
                 </div>
-                <div class="podcast-progress"><div class="podcast-progress-fill"></div></div>
+                ${p.audioUrl ? `<audio class="podcast-audio" controls preload="none" src="${escapeHtml(p.audioUrl)}" aria-label="Play ${escapeHtml(p.title)}"></audio>` : ''}
                 <div class="podcast-meta">
-                    <span>${p.host}</span>
-                    <span><i class="fa-regular fa-clock"></i> ${p.duration}</span>
+                    <span>${escapeHtml(p.host)}</span>
+                    <span><i class="fa-regular fa-clock"></i> ${escapeHtml(p.duration)}</span>
                 </div>
             </div>
         `).join('');
 
-        podcastsGrid.querySelectorAll('.podcast-play-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const card = btn.closest('.podcast-card');
-                const icon = btn.querySelector('i');
-                const fill = card.querySelector('.podcast-progress-fill');
-                const isPlaying = icon.classList.contains('fa-pause');
-
-                podcastsGrid.querySelectorAll('.podcast-play-btn i').forEach(ic => ic.classList.replace('fa-pause', 'fa-play'));
-                clearInterval(activeAudioInterval);
-
-                if (!isPlaying) {
-                    icon.classList.replace('fa-play', 'fa-pause');
-                    let pct = parseFloat(fill.style.width) || 0;
-                    activeAudioInterval = setInterval(() => {
-                        pct = (pct + 2) % 100;
-                        fill.style.width = pct + '%';
-                    }, 300);
-                }
-            });
-        });
     }
 
     // --- Articles & Reader Modal ---
     const articlesGrid = document.getElementById('articles-grid');
     const articleModal = document.getElementById('article-modal');
     if (articlesGrid) {
-        articlesGrid.innerHTML = articlesData.map((art, i) => `
+        const allArticles = [...articlesData, ...readLocalList('shafii_articles')];
+        articlesGrid.innerHTML = allArticles.map((art, i) => `
             <article class="article-card">
                 <div>
-                    <span class="article-tag">${art.tag}</span>
-                    <h3>${art.title}</h3>
-                    <p>${art.excerpt}</p>
+                    <span class="article-tag">${escapeHtml(art.tag)}</span>
+                    <h3>${escapeHtml(art.title)}</h3>
+                    <p>${escapeHtml(art.excerpt)}</p>
                 </div>
                 <div class="article-footer">
-                    <span>${art.author} &bull; ${art.readTime}</span>
+                    <span>${escapeHtml(art.author)} &bull; ${escapeHtml(art.readTime)}</span>
                     <button class="article-read-btn" data-idx="${i}">Read Article &rarr;</button>
                 </div>
             </article>
@@ -480,11 +500,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         articlesGrid.querySelectorAll('.article-read-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const art = articlesData[btn.dataset.idx];
+                const art = allArticles[btn.dataset.idx];
                 document.getElementById('modal-article-tag').textContent = art.tag;
                 document.getElementById('modal-article-title').textContent = art.title;
                 document.getElementById('modal-article-meta').textContent = `${art.author} • ${art.readTime}`;
-                document.getElementById('modal-article-body').innerHTML = art.body.map(p => `<p>${p}</p>`).join('');
+                document.getElementById('modal-article-body').innerHTML = (art.body || [art.excerpt]).map(p => `<p>${escapeHtml(p)}</p>`).join('');
                 articleModal.classList.add('open');
             });
         });
@@ -509,7 +529,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('donate-submit-btn')?.addEventListener('click', () => {
         const msg = document.getElementById('donate-success-msg');
-        if (msg) msg.style.display = 'block';
+        if (msg) { msg.textContent = 'Online donations are not available yet. Please contact the school to arrange a contribution.'; msg.style.display = 'block'; }
     });
 
     // --- Global Search Modal ---
@@ -531,15 +551,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const results = [
-            ...coursesData.filter(c => c.title.toLowerCase().includes(q)).map(c => ({ type: 'Course', title: c.title, href: '#catalog' })),
-            ...answersData.filter(a => a.question.toLowerCase().includes(q)).map(a => ({ type: 'Answer', title: a.question, href: '#answers' })),
-            ...podcastsData.filter(p => p.title.toLowerCase().includes(q)).map(p => ({ type: 'Podcast', title: p.title, href: '#podcasts' })),
-            ...articlesData.filter(ar => ar.title.toLowerCase().includes(q)).map(ar => ({ type: 'Article', title: ar.title, href: '#articles' }))
+            ...[...coursesData, ...readLocalList('shafii_courses')].filter(c => c.title.toLowerCase().includes(q)).map(c => ({ type: 'Course', title: c.title, href: '#catalog' })),
+            ...[...answersData, ...readLocalList('shafii_answers')].filter(a => a.question.toLowerCase().includes(q)).map(a => ({ type: 'Answer', title: a.question, href: '#answers' })),
+            ...[...podcastsData, ...readLocalList('shafii_podcasts')].filter(p => p.title.toLowerCase().includes(q)).map(p => ({ type: 'Podcast', title: p.title, href: '#podcasts' })),
+            ...[...articlesData, ...readLocalList('shafii_articles')].filter(ar => ar.title.toLowerCase().includes(q)).map(ar => ({ type: 'Article', title: ar.title, href: '#articles' }))
         ];
         globalResults.innerHTML = results.length ? results.map(r => `
             <a href="${r.href}" class="search-result-item">
-                <div class="search-result-type">${r.type}</div>
-                <div>${r.title}</div>
+                <div class="search-result-type">${escapeHtml(r.type)}</div>
+                <div>${escapeHtml(r.title)}</div>
             </a>
         `).join('') : '<p class="search-hint">No matching results found.</p>';
 

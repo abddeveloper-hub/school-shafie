@@ -21,6 +21,22 @@
         .admin-item h4 { font-size: 1rem; margin-bottom: 0.25rem; }
         .admin-item p { font-size: 0.88rem; color: var(--text-mid); }
         .btn-danger { background: #DC2626; color: #fff; border: none; padding: 0.4rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
+        #admin-dashboard .navbar { position: sticky; z-index: 100; min-height: 72px; }
+        .admin-wrap { width: min(100%, 1280px); }
+        .admin-tabs { overflow-x: auto; padding: .25rem .1rem .65rem; scrollbar-width: thin; }
+        .admin-tabs .filter-tab { flex: 0 0 auto; white-space: nowrap; }
+        .admin-panel > .admin-grid > form, .admin-panel > form { min-width: 0; }
+        .admin-item > div { min-width: 0; overflow-wrap: anywhere; }
+        .admin-item .btn-danger { flex: 0 0 auto; }
+        .admin-panel h3 { margin-bottom: 1rem; }
+        #admin-login-form input { width: 100%; }
+        @media (max-width: 520px) {
+            #admin-dashboard .navbar { padding: .85rem 1rem; gap: .6rem; }
+            #admin-dashboard .navbar > div:last-child { gap: .4rem !important; }
+            #admin-dashboard .navbar .btn { padding: .55rem .75rem; font-size: .8rem; }
+            .admin-header > div:last-child { gap: .5rem !important; }
+            .admin-item { flex-direction: column; }
+        }
         @media (max-width: 850px) { .admin-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -33,12 +49,12 @@
                 <p style="color:var(--text-mid); font-size:0.9rem;">Sign in to manage Shafi'i School content</p>
             </div>
             <form id="admin-login-form">
-                <div class="form-group"><label>Username</label><input type="text" id="login-user" placeholder="admin" required></div>
-                <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="Enter password" required></div>
+                <div class="form-group"><label for="login-user">Username</label><input type="text" id="login-user" placeholder="admin" autocomplete="username" required></div>
+                <div class="form-group"><label for="login-pass">Password</label><input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" required></div>
                 <p id="login-error" style="color:#DC2626; font-size:0.85rem; display:none; margin-bottom:0.75rem;">Invalid username or password.</p>
                 <button type="submit" class="btn btn-gold" style="width:100%;">Sign In</button>
             </form>
-            <p style="text-align:center; margin-top:1rem; font-size:0.82rem; color:var(--text-mid);">Default: <code>admin</code> / <code>shafii2026</code></p>
+            <p style="text-align:center; margin-top:1rem; font-size:0.82rem; color:var(--text-mid);">Demo dashboard: changes are stored in this browser only.</p>
         </div>
     </div>
 
@@ -73,6 +89,7 @@
         <div class="admin-tabs">
             <button class="filter-tab active" data-tab="courses">Courses &amp; Syllabus</button>
             <button class="filter-tab" data-tab="answers">Answers &amp; Q&amp;A</button>
+            <button class="filter-tab" data-tab="questions">Submitted Questions</button>
             <button class="filter-tab" data-tab="podcasts">Podcasts &amp; Audio</button>
             <button class="filter-tab" data-tab="articles">Articles &amp; Media</button>
             <button class="filter-tab" data-tab="events">Events</button>
@@ -137,6 +154,12 @@
             </div>
         </section>
 
+        <section class="admin-panel" id="panel-questions">
+            <h3>Questions submitted from the public site</h3>
+            <p style="color:var(--text-mid); margin-bottom:1rem;">Submissions are visible only in this browser because this site has no server or shared database.</p>
+            <div class="admin-list" id="admin-questions-list"></div>
+        </section>
+
         <!-- Podcasts Panel -->
         <section class="admin-panel" id="panel-podcasts">
             <div class="admin-grid">
@@ -146,7 +169,7 @@
                     <div class="form-group"><label>Episode Title</label><input type="text" id="ap-title" required></div>
                     <div class="form-group"><label>Host / Scholar</label><input type="text" id="ap-host" required></div>
                     <div class="form-group"><label>Duration</label><input type="text" id="ap-duration" placeholder="e.g. 28:15" required></div>
-                    <div class="form-group"><label>Upload Audio File (MP3/WAV)</label><input type="file" id="ap-file" accept="audio/*"></div>
+                    <div class="form-group"><label for="ap-file">Audio URL (MP3 or streaming link)</label><input type="url" id="ap-file" placeholder="https://…/episode.mp3"></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Publish Episode</button>
                 </form>
                 <div>
@@ -183,6 +206,7 @@
                     <div class="form-group"><label>Event Title</label><input type="text" id="ae-title" required></div>
                     <div class="form-group"><label>Date &amp; Time</label><input type="text" id="ae-date" placeholder="e.g. Dec 20, 2026 • 7:00 PM" required></div>
                     <div class="form-group"><label>Location / Online Link</label><input type="text" id="ae-location" placeholder="Online / Main Hall" required></div>
+                    <div class="form-group"><label>Event details</label><textarea id="ae-description" rows="3" placeholder="What should visitors know about this event?"></textarea></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Add Event</button>
                 </form>
                 <div>
@@ -272,7 +296,7 @@
             e.preventDefault();
             const u = document.getElementById('login-user').value.trim();
             const p = document.getElementById('login-pass').value;
-            if (u === 'admin' && p === 'shafii2026') {
+            if (u === 'admin' && p === (localStorage.getItem('shafii_admin_pass') || 'shafii2026')) {
                 sessionStorage.setItem('shafii_admin_auth', '1');
                 showDashboard();
             } else {
@@ -298,52 +322,62 @@
             try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
         }
         function setStore(key, val) {
-            localStorage.setItem(key, JSON.stringify(val));
+            try { localStorage.setItem(key, JSON.stringify(val)); }
+            catch { alert('Browser storage is full or unavailable. Remove some media or use smaller files.'); }
+        }
+
+        function escapeHtml(value = '') {
+            return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
 
         function renderAdminLists() {
             const courses = getStore('shafii_courses');
             document.getElementById('stat-courses').textContent = courses.length;
             document.getElementById('admin-courses-list').innerHTML = courses.length
-                ? courses.map((c, i) => `<div class="admin-item"><div><h4>${c.title}</h4><p>${c.trackLabel} • ${c.format} • ${c.scholar}${c.syllabus ? ' • PDF: ' + c.syllabus : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_courses', ${i})">Delete</button></div>`).join('')
+                ? courses.map((c, i) => `<div class="admin-item"><div><h4>${escapeHtml(c.title)}</h4><p>${escapeHtml(c.trackLabel)} • ${escapeHtml(c.format)} • ${escapeHtml(c.scholar)}${c.syllabus ? ' • PDF: ' + escapeHtml(c.syllabus) : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_courses', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom courses added yet. Add one on the left.</p>';
 
             const answers = getStore('shafii_answers');
             document.getElementById('stat-answers').textContent = answers.length;
             document.getElementById('admin-answers-list').innerHTML = answers.length
-                ? answers.map((a, i) => `<div class="admin-item"><div><h4>${a.question}</h4><p>${a.topic} • ${a.scholar}</p></div><button class="btn-danger" onclick="delItem('shafii_answers', ${i})">Delete</button></div>`).join('')
+                ? answers.map((a, i) => `<div class="admin-item"><div><h4>${escapeHtml(a.question)}</h4><p>${escapeHtml(a.topic)} • ${escapeHtml(a.scholar)}</p></div><button class="btn-danger" onclick="delItem('shafii_answers', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom answers added yet.</p>';
 
             const podcasts = getStore('shafii_podcasts');
             document.getElementById('stat-podcasts').textContent = podcasts.length;
             document.getElementById('admin-podcasts-list').innerHTML = podcasts.length
-                ? podcasts.map((p, i) => `<div class="admin-item"><div><h4>${p.title}</h4><p>${p.show} • ${p.host} • ${p.duration}${p.fileName ? ' • Audio: ' + p.fileName : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_podcasts', ${i})">Delete</button></div>`).join('')
+                ? podcasts.map((p, i) => `<div class="admin-item"><div><h4>${escapeHtml(p.title)}</h4><p>${escapeHtml(p.show)} • ${escapeHtml(p.host)} • ${escapeHtml(p.duration)}${p.audioUrl ? ' • Audio linked' : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_podcasts', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom podcast episodes uploaded yet.</p>';
 
             const articles = getStore('shafii_articles');
             document.getElementById('stat-articles').textContent = articles.length;
             document.getElementById('admin-articles-list').innerHTML = articles.length
-                ? articles.map((ar, i) => `<div class="admin-item"><div><h4>${ar.title}</h4><p>${ar.tag} • ${ar.author}${ar.imageName ? ' • Image: ' + ar.imageName : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_articles', ${i})">Delete</button></div>`).join('')
+                ? articles.map((ar, i) => `<div class="admin-item"><div><h4>${escapeHtml(ar.title)}</h4><p>${escapeHtml(ar.tag)} • ${escapeHtml(ar.author)}${ar.imageName ? ' • Image: ' + escapeHtml(ar.imageName) : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_articles', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom articles added yet.</p>';
+
+            const questions = getStore('shafii_questions');
+            document.getElementById('admin-questions-list').innerHTML = questions.length
+                ? questions.map((q, i) => `<div class="admin-item"><div><h4>${escapeHtml(q.question)}</h4><p>${escapeHtml(q.topic)} • ${escapeHtml(q.name || 'Anonymous')} • ${escapeHtml(q.email)}</p></div><button class="btn-danger" onclick="delItem('shafii_questions', ${i})">Remove</button></div>`).join('')
+                : '<p style="color:var(--text-mid)">No questions submitted on this browser yet.</p>';
 
             const events = getStore('shafii_events');
             document.getElementById('admin-events-list').innerHTML = events.length
-                ? events.map((ev, i) => `<div class="admin-item"><div><h4>${ev.title}</h4><p>${ev.date} • ${ev.location}</p></div><button class="btn-danger" onclick="delItem('shafii_events', ${i})">Delete</button></div>`).join('')
+                ? events.map((ev, i) => `<div class="admin-item"><div><h4>${escapeHtml(ev.title)}</h4><p>${escapeHtml(ev.date)} • ${escapeHtml(ev.location)}</p></div><button class="btn-danger" onclick="delItem('shafii_events', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom events added yet.</p>';
 
             const scholars = getStore('shafii_scholars');
             document.getElementById('admin-scholars-list').innerHTML = scholars.length
-                ? scholars.map((s, i) => `<div class="admin-item"><div><h4>${s.name}</h4><p>${s.role} • ${s.specialty}${s.photoName ? ' • Photo: ' + s.photoName : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_scholars', ${i})">Delete</button></div>`).join('')
+                ? scholars.map((s, i) => `<div class="admin-item"><div><h4>${escapeHtml(s.name)}</h4><p>${escapeHtml(s.role)} • ${escapeHtml(s.specialty)}${s.photoName ? ' • Photo: ' + escapeHtml(s.photoName) : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_scholars', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom scholars added yet.</p>';
 
             const enrollments = getStore('shafii_enrollments');
             document.getElementById('admin-enrollments-list').innerHTML = enrollments.length
-                ? enrollments.map((en, i) => `<div class="admin-item"><div><h4>${en.name}</h4><p>${en.email} • ${en.course}</p></div><button class="btn-danger" onclick="delItem('shafii_enrollments', ${i})">Remove</button></div>`).join('')
+                ? enrollments.map((en, i) => `<div class="admin-item"><div><h4>${escapeHtml(en.name)}</h4><p>${escapeHtml(en.email)} • ${escapeHtml(en.course)}</p></div><button class="btn-danger" onclick="delItem('shafii_enrollments', ${i})">Remove</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No enrollments recorded yet.</p>';
 
             const donations = getStore('shafii_donations');
             document.getElementById('admin-donations-list').innerHTML = donations.length
-                ? donations.map((d, i) => `<div class="admin-item"><div><h4>$${d.amount} — ${d.type}</h4><p>${d.name}</p></div><button class="btn-danger" onclick="delItem('shafii_donations', ${i})">Delete</button></div>`).join('')
+                ? donations.map((d, i) => `<div class="admin-item"><div><h4>$${escapeHtml(d.amount)} — ${escapeHtml(d.type)}</h4><p>${escapeHtml(d.name)}</p></div><button class="btn-danger" onclick="delItem('shafii_donations', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No donations recorded yet.</p>';
         }
 
@@ -395,7 +429,7 @@
                 title: document.getElementById('ap-title').value,
                 host: document.getElementById('ap-host').value,
                 duration: document.getElementById('ap-duration').value,
-                fileName: document.getElementById('ap-file').files[0]?.name || ''
+                audioUrl: document.getElementById('ap-file').value.trim()
             });
             setStore('shafii_podcasts', list);
             e.target.reset();
@@ -424,9 +458,10 @@
             e.preventDefault();
             const list = getStore('shafii_events');
             list.unshift({
-                title: document.getElementById('ae-title').value,
-                date: document.getElementById('ae-date').value,
-                location: document.getElementById('ae-location').value
+                title: document.getElementById('ae-title').value.trim(),
+                date: document.getElementById('ae-date').value.trim(),
+                location: document.getElementById('ae-location').value.trim(),
+                description: document.getElementById('ae-description').value.trim()
             });
             setStore('shafii_events', list);
             e.target.reset();
