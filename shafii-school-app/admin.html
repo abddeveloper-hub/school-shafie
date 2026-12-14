@@ -76,6 +76,7 @@
             <button class="filter-tab" data-tab="podcasts">Podcasts &amp; Audio</button>
             <button class="filter-tab" data-tab="articles">Articles &amp; Media</button>
             <button class="filter-tab" data-tab="events">Events</button>
+            <button class="filter-tab" data-tab="scholars">Scholars &amp; Faculty</button>
         </div>
 
         <!-- Courses Panel -->
@@ -187,6 +188,24 @@
                 </div>
             </div>
         </section>
+        <!-- Scholars Panel -->
+        <section class="admin-panel" id="panel-scholars">
+            <div class="admin-grid">
+                <form id="admin-scholar-form">
+                    <h3>Add Scholar / Faculty</h3>
+                    <div class="form-group"><label>Scholar Name</label><input type="text" id="as-name" placeholder="e.g. Shaykh Ahmad al-Shafi'i" required></div>
+                    <div class="form-group"><label>Title / Role</label><input type="text" id="as-role" placeholder="e.g. Senior Fiqh Instructor" required></div>
+                    <div class="form-group"><label>Specialty</label><input type="text" id="as-specialty" placeholder="e.g. Shafi'i Jurisprudence" required></div>
+                    <div class="form-group"><label>Photo</label><input type="file" id="as-photo" accept="image/*"></div>
+                    <div class="form-group"><label>Short Bio</label><textarea id="as-bio" rows="3" required></textarea></div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Add Scholar</button>
+                </form>
+                <div>
+                    <h3 style="margin-bottom:1rem;">Faculty Directory</h3>
+                    <div class="admin-list" id="admin-scholars-list"></div>
+                </div>
+            </div>
+        </section>
     </main>
     </div>
 
@@ -261,6 +280,11 @@
             document.getElementById('admin-events-list').innerHTML = events.length
                 ? events.map((ev, i) => `<div class="admin-item"><div><h4>${ev.title}</h4><p>${ev.date} • ${ev.location}</p></div><button class="btn-danger" onclick="delItem('shafii_events', ${i})">Delete</button></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom events added yet.</p>';
+
+            const scholars = getStore('shafii_scholars');
+            document.getElementById('admin-scholars-list').innerHTML = scholars.length
+                ? scholars.map((s, i) => `<div class="admin-item"><div><h4>${s.name}</h4><p>${s.role} • ${s.specialty}${s.photoName ? ' • Photo: ' + s.photoName : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_scholars', ${i})">Delete</button></div>`).join('')
+                : '<p style="color:var(--text-mid)">No custom scholars added yet.</p>';
         }
 
         window.delItem = function(key, idx) {
@@ -345,6 +369,21 @@
                 location: document.getElementById('ae-location').value
             });
             setStore('shafii_events', list);
+            e.target.reset();
+            renderAdminLists();
+        });
+
+        document.getElementById('admin-scholar-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const list = getStore('shafii_scholars');
+            list.unshift({
+                name: document.getElementById('as-name').value,
+                role: document.getElementById('as-role').value,
+                specialty: document.getElementById('as-specialty').value,
+                photoName: document.getElementById('as-photo').files[0]?.name || '',
+                bio: document.getElementById('as-bio').value
+            });
+            setStore('shafii_scholars', list);
             e.target.reset();
             renderAdminLists();
         });
