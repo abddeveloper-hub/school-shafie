@@ -1948,3 +1948,43 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     object-fit: cover;
     border-radius: 50%;
 }
+.brand-logo-nav {
+    height: 44px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+}
+.brand-logo-hero {
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+    padding: 14px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    margin: 0 auto;
+    display: block;
+}
+.footer-logo-wrap {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 0.55rem 0.9rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+.brand-logo-footer {
+    height: 46px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+}
+@media (max-width: 520px) {
+    .brand-logo-nav {
+        height: 36px;
+    }
+    .brand-logo-hero {
+        width: 92px;
+        height: 92px;
+        padding: 11px;
+    }
+}
