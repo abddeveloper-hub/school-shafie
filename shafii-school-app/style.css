@@ -195,10 +195,26 @@ ul { list-style: none; }
 .nav-links a:hover, .nav-links a.active { color: var(--green-primary); }
 .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
 .mobile-menu-icon {
-    display: none;
-    font-size: 1.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 1.15rem;
     cursor: pointer;
     color: var(--green-primary);
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    padding: 0.5rem 0.9rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: var(--transition);
+}
+.mobile-menu-icon:hover {
+    border-color: var(--green-primary);
+    background: #E2E8F0;
+}
+.menu-btn-label {
+    font-size: 0.9rem;
 }
 
 /* Mobile Menu */
@@ -213,21 +229,22 @@ ul { list-style: none; }
 .mobile-menu {
     position: fixed;
     top: 0; right: -100%;
-    width: 280px;
+    width: min(300px, 85vw);
     height: 100vh;
     background: #0E1A16;
     z-index: 1002;
-    padding: 5rem 2rem 2rem;
+    padding: 4.5rem 1.75rem 2rem;
     box-shadow: -10px 0 40px rgba(0,0,0,0.5);
     transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     flex-direction: column;
     display: flex;
     visibility: hidden;
+    overflow-y: auto;
 }
 .mobile-menu.open { right: 0; visibility: visible; }
 .mobile-overlay.open { display: block; }
 .mobile-menu ul { margin-bottom: 1rem; }
-.mobile-menu ul li { margin-bottom: 1.5rem; }
+.mobile-menu ul li { margin-bottom: 1rem; }
 .mobile-menu ul a { font-size: 1.1rem; font-weight: 600; color: #E2E8E6; transition: color var(--transition); }
 .mobile-menu ul a:hover { color: var(--green-primary); }
 .mobile-close-btn {
@@ -1113,27 +1130,38 @@ ul { list-style: none; }
 }
 
 @media (max-width: 768px) {
-    .nav-links, .navbar .btn { display: none; }
-    .mobile-menu-icon { display: block; }
-    .hero { padding: 5rem 1.5rem 4rem; min-height: auto; }
-    .hero h1 { font-size: 2.2rem; }
-    .hero-buttons { flex-direction: column; align-items: center; }
-    .hero-stats { padding: 1.2rem 1rem; gap: 0; }
-    .hero-stat { padding: 0 1rem; }
-    .section-header h2 { font-size: 2rem; }
-    .cta-content h2 { font-size: 2rem; }
-    .footer-top { grid-template-columns: 1fr; gap: 2rem; }
-    .programs-grid, .faculty-grid { grid-template-columns: 1fr; }
-    .prayer-bar-inner { justify-content: center; text-align: center; }
+    .navbar { padding: 0.85rem 4%; }
+    .navbar .btn { display: none; }
+    .mobile-menu-icon { display: inline-flex; padding: 0.45rem 0.75rem; }
+    .hero { padding: 4.5rem 1.25rem 3.5rem; min-height: auto; }
+    .hero h1 { font-size: 2.15rem; }
+    .hero-buttons { flex-direction: column; align-items: center; width: 100%; }
+    .hero-buttons .btn { width: 100%; max-width: 280px; text-align: center; }
+    .hero-stats { padding: 1.1rem 0.75rem; gap: 0.5rem; }
+    .hero-stat { padding: 0 0.75rem; }
+    .section-header { margin-bottom: 2.5rem; }
+    .section-header h2 { font-size: 1.95rem; }
+    .cta-content h2 { font-size: 1.95rem; }
+    .about-section, .faculty-section, .events-section, .enrollment-section,
+    .contact-section, .catalog-section, .answers-section, .podcasts-section,
+    .articles-section, .donate-section { padding: 4rem 5%; }
+    .footer-top { grid-template-columns: 1fr; gap: 2rem; text-align: center; }
+    .footer-social { justify-content: center; }
+    .programs-grid, .faculty-grid, .contact-grid { grid-template-columns: 1fr; }
+    .prayer-bar-inner { flex-direction: column; justify-content: center; text-align: center; gap: 0.75rem; }
     .prayer-label { justify-content: center; }
-    .enrollment-form { padding: 1.5rem; }
+    .prayer-times-list { justify-content: center; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+    .enrollment-form, .ask-question-card, .donate-card { padding: 1.35rem; }
 }
 
 @media (max-width: 480px) {
-    .hero-stats { flex-wrap: wrap; }
+    .menu-btn-label { display: none; }
+    .mobile-menu-icon { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+    .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; width: 100%; }
     .hero-stat-divider { display: none; }
-    .hero-stat { padding: 0.5rem 1.5rem; }
-    .prayer-times-list { gap: 1rem; }
+    .hero-stat { padding: 0.25rem; }
+    .prayer-times-list { gap: 0.6rem 1rem; }
+    .donate-amounts { grid-template-columns: 1fr 1fr; }
 }
 
 

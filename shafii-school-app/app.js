@@ -26,11 +26,13 @@ document.addEventListener('DOMContentLoaded', () => {
         mobileMenu.classList.add('open');
         mobileOverlay.classList.add('open');
         menuIcon.classList.replace('fa-bars', 'fa-xmark');
+        mobileMenuIcon?.setAttribute('aria-expanded', 'true');
     }
     function closeMobileMenu() {
         mobileMenu.classList.remove('open');
         mobileOverlay.classList.remove('open');
         menuIcon.classList.replace('fa-xmark', 'fa-bars');
+        mobileMenuIcon?.setAttribute('aria-expanded', 'false');
     }
     mobileMenuIcon?.addEventListener('click', () => {
         mobileMenu.classList.contains('open') ? closeMobileMenu() : openMobileMenu();
@@ -500,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             lastQuestionAt = Date.now();
             if (msg) {
-                msg.innerHTML = '<i class="fa-solid fa-circle-check"></i> Your question has been received by our scholars! We will reply via email.';
+                msg.innerHTML = '<i class="fa-solid fa-circle-check"></i> JazakAllahu Khayran! Your question has been submitted. Once our scholars answer it, it will be published in the public Answers portal.';
                 msg.style.display = 'block';
             }
             e.target.reset();

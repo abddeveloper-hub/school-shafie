@@ -26,38 +26,32 @@
                 <img src="assets/logo.png" alt="The Shafi'i School" class="brand-logo-nav">
             </a>
         </div>
-        <ul class="nav-links" id="nav-links">
-            <li><a href="#home" class="active">Home</a></li>
-            <li><a href="#catalog">Courses</a></li>
-            <li><a href="#answers">Answers</a></li>
-            <li><a href="#podcasts">Podcasts</a></li>
-            <li><a href="#articles">Articles</a></li>
-            <li><a href="#events">Events</a></li>
-            <li><a href="#donate">Donate</a></li>
-        </ul>
         <div class="nav-actions">
             <button class="nav-search-btn" id="open-search-btn" aria-label="Search site" title="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
             <button class="btn btn-gold" id="navbar-enroll">Enroll Now</button>
-        </div>
-        <div class="mobile-menu-icon" id="mobile-menu-icon" aria-label="Toggle menu">
-            <i class="fa-solid fa-bars" id="menu-icon"></i>
+            <button class="mobile-menu-icon" id="mobile-menu-icon" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                <i class="fa-solid fa-bars" id="menu-icon"></i>
+                <span class="menu-btn-label">Menu</span>
+            </button>
         </div>
     </nav>
 
-    <!-- Mobile Menu Overlay -->
+    <!-- Slide-out Menu Overlay -->
     <div class="mobile-overlay" id="mobile-overlay"></div>
-    <div class="mobile-menu" id="mobile-menu">
+    <div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Site navigation">
         <button class="mobile-close-btn" id="mobile-close-btn" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
         <ul>
             <li><a href="#home" class="mobile-link">Home</a></li>
+            <li><a href="#about" class="mobile-link">About Us</a></li>
+            <li><a href="#faculty" class="mobile-link">Faculty</a></li>
             <li><a href="#catalog" class="mobile-link">Courses</a></li>
-            <li><a href="#answers" class="mobile-link">Answers</a></li>
+            <li><a href="#answers" class="mobile-link">Questions &amp; Answers</a></li>
             <li><a href="#podcasts" class="mobile-link">Podcasts</a></li>
             <li><a href="#articles" class="mobile-link">Articles</a></li>
             <li><a href="#events" class="mobile-link">Events</a></li>
             <li><a href="#donate" class="mobile-link">Donate</a></li>
         </ul>
-        <button class="btn btn-gold" style="width:100%; margin-top:1rem;" id="mobile-enroll">Enroll Now</button>
+        <button class="btn btn-gold" style="width:100%; margin-top:0.5rem;" id="mobile-enroll">Enroll Now</button>
     </div>
 
     <!-- ===== HERO SECTION ===== -->
@@ -320,8 +314,8 @@
     <section class="answers-section" id="answers">
         <div class="section-header reveal">
             <span class="section-tag">Scholarly Guidance</span>
-            <h2>Answers &amp; Fatwa Portal</h2>
-            <p class="section-subtitle">Search reliable Shafi'i legal rulings and spiritual counsel, or submit your own question to our scholars.</p>
+            <h2>Public Questions &amp; Answers</h2>
+            <p class="section-subtitle">Browse questions asked by students and answered by our scholars, or submit your own question to be answered publicly.</p>
         </div>
 
         <div class="answers-layout">

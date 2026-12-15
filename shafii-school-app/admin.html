@@ -421,7 +421,27 @@
             document.getElementById('admin-questions-list').innerHTML = state.questions.length
                 ? state.questions.map(q => {
                     const done = q.status === 'answered';
-                    return `<div class="admin-item"><div><h4>${escapeHtml(q.question)} <span class="status-pill ${done ? 'done' : 'pending'}">${done ? 'Answered' : 'Pending'}</span></h4><p>${escapeHtml(q.topic)} • ${escapeHtml(q.name || 'Anonymous')} • ${escapeHtml(q.email)}</p></div><div class="admin-actions"><button class="btn-secondary" data-toggle="questions" data-id="${escapeHtml(q.id)}" data-status="${done ? 'pending' : 'answered'}">${done ? 'Reopen' : 'Mark Answered'}</button><button class="btn-danger" data-del="questions" data-id="${escapeHtml(q.id)}">Delete</button></div></div>`;
+                    return `<div class="admin-item" style="flex-direction:column;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; width:100%; flex-wrap:wrap;">
+                            <div style="flex:1; min-width:220px;">
+                                <h4>${escapeHtml(q.question)} <span class="status-pill ${done ? 'done' : 'pending'}">${done ? 'Published Publicly' : 'Pending'}</span></h4>
+                                <p>${escapeHtml(q.topic || 'General')} • ${escapeHtml(q.name || 'Anonymous')} • ${escapeHtml(q.email)}</p>
+                                ${q.publishedAnswer ? `<p style="margin-top:0.35rem; color:var(--green-primary);"><strong>Published Answer:</strong> ${escapeHtml(q.publishedAnswer)}</p>` : ''}
+                            </div>
+                            <div class="admin-actions">
+                                <button class="btn-secondary" data-reply-open="${escapeHtml(q.id)}">${done ? 'Publish Another Reply' : 'Answer &amp; Publish'}</button>
+                                <button class="btn-danger" data-del="questions" data-id="${escapeHtml(q.id)}">Delete</button>
+                            </div>
+                        </div>
+                        <form class="reply-inline-form" data-reply-form="${escapeHtml(q.id)}" style="display:none; width:100%; margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid #E2E8F0;">
+                            <div class="form-group"><label>Scholar Name</label><input type="text" name="scholar" placeholder="Answered by Shaykh..." maxlength="120" required></div>
+                            <div class="form-group"><label>Public Answer (visible to everyone on site)</label><textarea name="answer" rows="3" maxlength="5000" required placeholder="Write the scholarly answer to publish publicly..."></textarea></div>
+                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                <button type="submit" class="btn btn-gold" style="padding:0.5rem 1rem; font-size:0.85rem;">Publish Answer to Public</button>
+                                <button type="button" class="filter-tab" data-reply-cancel="${escapeHtml(q.id)}" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Cancel</button>
+                            </div>
+                        </form>
+                    </div>`;
                 }).join('')
                 : '<p style="color:var(--text-mid)">No visitor questions submitted yet.</p>';
 
@@ -455,6 +475,19 @@
         }
 
         document.addEventListener('click', async (e) => {
+            const replyOpenBtn = e.target.closest('[data-reply-open]');
+            const replyCancelBtn = e.target.closest('[data-reply-cancel]');
+            if (replyOpenBtn) {
+                const formEl = document.querySelector(`[data-reply-form="${CSS.escape(replyOpenBtn.dataset.replyOpen)}"]`);
+                if (formEl) formEl.style.display = formEl.style.display === 'none' ? 'block' : 'none';
+                return;
+            }
+            if (replyCancelBtn) {
+                const formEl = document.querySelector(`[data-reply-form="${CSS.escape(replyCancelBtn.dataset.replyCancel)}"]`);
+                if (formEl) formEl.style.display = 'none';
+                return;
+            }
+
             const delBtn = e.target.closest('[data-del]');
             const toggleBtn = e.target.closest('[data-toggle]');
             const fb = window.shafiiFirebase;
@@ -489,6 +522,50 @@
                     showToast('Update failed: ' + err.message, true);
                     toggleBtn.disabled = false;
                 }
+            }
+        });
+
+        document.addEventListener('submit', async (e) => {
+            const replyForm = e.target.closest('[data-reply-form]');
+            if (!replyForm) return;
+            e.preventDefault();
+            const fb = window.shafiiFirebase;
+            const qId = replyForm.dataset.replyForm;
+            const qItem = state.questions.find(item => item.id === qId);
+            if (!fb?.db || !qItem) return;
+
+            const scholar = replyForm.querySelector('[name="scholar"]').value.trim();
+            const answer = replyForm.querySelector('[name="answer"]').value.trim();
+            const submitBtn = replyForm.querySelector('button[type="submit"]');
+            if (!scholar || !answer) return;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Publishing...';
+            try {
+                const answerPayload = {
+                    topic: qItem.topic || 'Purification',
+                    question: qItem.question,
+                    answer,
+                    scholar,
+                    askedBy: qItem.name || 'Student',
+                    createdAt: fb.serverTimestamp()
+                };
+                const ansRef = await fb.addDoc(fb.collection(fb.db, 'answers'), answerPayload);
+                await fb.updateDoc(fb.doc(fb.db, 'questions', qId), {
+                    status: 'answered',
+                    publishedAnswer: answer,
+                    publishedScholar: scholar,
+                    publishedAnswerId: ansRef.id
+                });
+                state.answers.unshift({ id: ansRef.id, ...answerPayload });
+                qItem.status = 'answered';
+                qItem.publishedAnswer = answer;
+                renderAdminLists();
+                showToast('Answer published to the public Answers portal!');
+            } catch (err) {
+                showToast('Publish failed: ' + err.message, true);
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Publish Answer to Public';
             }
         });
 
