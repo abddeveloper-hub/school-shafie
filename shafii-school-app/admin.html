@@ -34,7 +34,8 @@
         .status-pill.done { background: #DCFCE7; color: #166534; }
         #admin-dashboard .navbar { position: sticky; z-index: 100; min-height: 72px; }
         .admin-panel h3 { margin-bottom: 1rem; }
-        #admin-login-form input { width: 100%; }
+        #admin-login-form label { color: var(--text-dark); font-weight: 600; font-size: 0.88rem; }
+        #admin-login-form input { width: 100%; background: #F8FAFC; color: var(--text-dark); border: 1px solid #CBD5E1; padding: 0.65rem 0.85rem; border-radius: 8px; }
         .admin-toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; background: #0F291E; color: #fff; padding: 0.85rem 1.25rem; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); font-size: 0.9rem; display: none; max-width: 360px; }
         .admin-toast.error { background: #991B1B; }
         .admin-banner-warn { background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; padding: 0.85rem 1.1rem; border-radius: 10px; margin-bottom: 1.25rem; font-size: 0.9rem; display: none; }
@@ -744,13 +745,20 @@
                 try {
                     await fb.signInWithEmailAndPassword(fb.auth, email, pass);
                     failedAttempts = 0;
-                } catch {
+                } catch (err) {
+                    console.error('Login error:', err.code, err.message);
                     failedAttempts += 1;
                     if (failedAttempts >= 5) {
                         lockUntil = Date.now() + 30000;
                         loginError.textContent = 'Too many failed attempts. Locked for 30s.';
+                    } else if (err.code === 'auth/firebase-app-check-token-is-invalid') {
+                        loginError.textContent = 'App Check verification failed. Please check App Check settings or refresh.';
+                    } else if (err.code === 'auth/operation-not-allowed') {
+                        loginError.textContent = 'Email/Password sign-in is not enabled in Firebase Console.';
+                    } else if (err.code === 'auth/too-many-requests') {
+                        loginError.textContent = 'Too many attempts. Please wait a minute and try again.';
                     } else {
-                        loginError.textContent = 'Invalid email or password.';
+                        loginError.textContent = `Invalid email or password. (${err.code || 'error'})`;
                     }
                     loginError.style.display = 'block';
                 } finally {
