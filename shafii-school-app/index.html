@@ -167,51 +167,8 @@
             <h2>Our Faculty</h2>
             <p class="section-subtitle">Learn from the world's finest Islamic scholars with authentic chains of knowledge.</p>
         </div>
-        <div class="faculty-grid" id="public-faculty-grid">
-            <div class="faculty-card reveal">
-                <div class="faculty-avatar">
-                    <div class="avatar-placeholder"><i class="fa-solid fa-user-tie"></i></div>
-                </div>
-                <h3>Shaykh Abdullah al-Malaysi</h3>
-                <div class="faculty-title">Head of Jurisprudence</div>
-                <p class="faculty-bio">Graduate of Al-Azhar University with over 20 years of teaching experience in Shafi'i fiqh and usul al-fiqh.</p>
-                <div class="faculty-tags">
-                    <span>Fiqh</span><span>Usul al-Fiqh</span><span>Arabic</span>
-                </div>
-            </div>
-            <div class="faculty-card reveal">
-                <div class="faculty-avatar">
-                    <div class="avatar-placeholder"><i class="fa-solid fa-user-tie"></i></div>
-                </div>
-                <h3>Ustazah Maryam Khalil</h3>
-                <div class="faculty-title">Quran & Tajweed Specialist</div>
-                <p class="faculty-bio">Holder of multiple ijazahs in the 10 Qira'at, dedicated to guiding students through the memorization of the Holy Quran.</p>
-                <div class="faculty-tags">
-                    <span>Tajweed</span><span>Hifz</span><span>Qira'at</span>
-                </div>
-            </div>
-            <div class="faculty-card reveal">
-                <div class="faculty-avatar">
-                    <div class="avatar-placeholder"><i class="fa-solid fa-user-tie"></i></div>
-                </div>
-                <h3>Shaykh Ibrahim Hassan</h3>
-                <div class="faculty-title">Arabic Language Instructor</div>
-                <p class="faculty-bio">Native Arabic speaker and specialist in classical Arabic grammar (Nahw), morphology (Sarf), and classical Islamic texts.</p>
-                <div class="faculty-tags">
-                    <span>Arabic</span><span>Nahw</span><span>Sarf</span>
-                </div>
-            </div>
-            <div class="faculty-card reveal">
-                <div class="faculty-avatar">
-                    <div class="avatar-placeholder"><i class="fa-solid fa-user-tie"></i></div>
-                </div>
-                <h3>Shaykh Yusuf al-Akhdar</h3>
-                <div class="faculty-title">Aqidah & Tasawwuf</div>
-                <p class="faculty-bio">Trained in the Yemeni scholarly tradition, with expertise in Islamic creed (Aqidah) and spiritual purification (Tasawwuf).</p>
-                <div class="faculty-tags">
-                    <span>Aqidah</span><span>Tasawwuf</span><span>Akhlaq</span>
-                </div>
-            </div>
+        <div class="faculty-grid" id="public-faculty-grid" aria-live="polite">
+            <p class="empty-state">Faculty profiles will be announced here soon.</p>
         </div>
     </section>
 
@@ -262,12 +219,7 @@
                     <label for="enroll-program">Program of Interest <span class="required">*</span></label>
                     <select id="enroll-program" required>
                         <option value="">-- Select a Program --</option>
-                        <option>Foundations of Islam</option>
-                        <option>Shafi'i Fiqh Essentials</option>
-                        <option>Advanced Jurisprudence</option>
-                        <option>Quran Memorization</option>
-                        <option>Arabic Language</option>
-                        <option>Islamic Character (Akhlaq)</option>
+                        <option value="General Inquiry">General Inquiry</option>
                     </select>
                 </div>
                 <div class="form-group">

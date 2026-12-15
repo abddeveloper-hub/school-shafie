@@ -11,116 +11,6 @@ const sanitizeUrl = (url = '') => {
 
 const isValidEmail = (email = '') => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
 
-const DEFAULT_COURSES = [
-    {
-        title: "Safinat al-Najah: Essentials of Shafi'i Fiqh",
-        track: 'fiqh',
-        trackLabel: "Shafi'i Fiqh",
-        format: 'On-Demand',
-        level: 'Beginner',
-        scholar: "Shaykh Abdullah al-Malaysi",
-        duration: '8 Weeks'
-    },
-    {
-        title: 'Tajweed & Quranic Recitation Mastery',
-        track: 'quran',
-        trackLabel: 'Quranic Studies',
-        format: 'Live',
-        level: 'All Levels',
-        scholar: 'Ustazah Maryam Khalil',
-        duration: '12 Weeks'
-    },
-    {
-        title: 'Foundational Arabic Grammar (Al-Ajurrumiyyah)',
-        track: 'arabic',
-        trackLabel: 'Arabic',
-        format: 'Live',
-        level: 'Beginner',
-        scholar: 'Shaykh Ibrahim Hassan',
-        duration: '10 Weeks'
-    },
-    {
-        title: 'Youth Character & Prophetic Adab',
-        track: 'youth',
-        trackLabel: 'Youth',
-        format: 'On-Demand',
-        level: 'Ages 12–17',
-        scholar: "Shaykh Yusuf al-Akhdar",
-        duration: '6 Weeks'
-    }
-];
-
-const DEFAULT_ANSWERS = [
-    {
-        topic: 'Purification',
-        question: "Does touching one's spouse invalidate wudu in the Shafi'i madhab?",
-        answer: "In the relied-upon position of the Shafi'i school, direct skin-to-skin contact between a man and a woman who are non-mahram to one another (including spouses) invalidates wudu for both, regardless of desire. However, if there is a barrier such as clothing, or contact is with hair, teeth, or nails, wudu remains intact.",
-        scholar: "Answered by Shaykh Abdullah al-Malaysi"
-    },
-    {
-        topic: 'Prayer',
-        question: 'Is reciting Bismillah aloud or silently required in Al-Fatihah?',
-        answer: "In the Shafi'i school, the Basmalah ('Bismillahir-Rahmanir-Rahim') is the first verse of Surah Al-Fatihah and must be recited in every rak'ah. In audible prayers (Fajr, Maghrib, Isha), it is Sunnah to recite it aloud; in silent prayers (Dhuhr, Asr), it is recited silently.",
-        scholar: "Answered by Shaykh Abdullah al-Malaysi"
-    },
-    {
-        topic: 'Transactions',
-        question: 'How is Zakat calculated on savings held for a lunar year?',
-        answer: "Zakat becomes obligatory when your net zakatable wealth reaches the Nisab threshold and remains above it for one complete lunar year (hawl). The rate is 2.5% of the total eligible balance on your Zakat anniversary.",
-        scholar: "Answered by Shaykh Yusuf al-Akhdar"
-    }
-];
-
-const DEFAULT_PODCASTS = [
-    {
-        show: "Seekers Answers – Shafi'i",
-        title: 'Understanding Intention (Niyyah) in Worship',
-        host: 'Shaykh Abdullah al-Malaysi',
-        duration: '24:10',
-        audioUrl: ''
-    },
-    {
-        show: 'Quranic Reflections',
-        title: 'Living with Surah Al-Kahf Every Friday',
-        host: 'Ustazah Maryam Khalil',
-        duration: '19:45',
-        audioUrl: ''
-    },
-    {
-        show: 'Spiritual Counsel',
-        title: 'Guarding the Heart in an Age of Distraction',
-        host: 'Shaykh Yusuf al-Akhdar',
-        duration: '31:20',
-        audioUrl: ''
-    }
-];
-
-const DEFAULT_ARTICLES = [
-    {
-        tag: 'Jurisprudence',
-        title: 'Why Studying a Madhab Protects Your Worship',
-        author: 'Shaykh Abdullah al-Malaysi',
-        readTime: '5 min read',
-        excerpt: 'Following an established scholarly school connects our daily worship to a continuous chain of Prophetic understanding.',
-        body: [
-            'Following an established scholarly school (madhab) is not blind imitation; rather, it is trusting a rigorous, time-tested methodology preserved by generations of jurists.',
-            'Imam Muhammad ibn Idris al-Shafi\'i (may Allah have mercy on him) codified the principles of Islamic jurisprudence (Usul al-Fiqh) so that legal rulings rest securely on the Quran, authentic Sunnah, scholarly consensus, and disciplined analogy.',
-            'For the modern student, studying one madhab systematically builds clarity, removes confusion, and nurtures humility before the sacred sciences.'
-        ]
-    },
-    {
-        tag: 'Spirituality',
-        title: 'Adab Before Knowledge: Lessons from Imam Al-Shafi\'i',
-        author: 'Shaykh Yusuf al-Akhdar',
-        readTime: '4 min read',
-        excerpt: 'The early scholars spent years cultivating manners and sincerity before opening their books of law and hadith.',
-        body: [
-            'Knowledge is a light that Allah places in a purified heart. Imam al-Shafi\'i famously reminded students that sacred knowledge is only retained through reverence, humility, and leaving sin.',
-            'Before enrolling in advanced texts, every seeker should renew their intention to learn in order to worship Allah properly and serve creation with mercy.'
-        ]
-    }
-];
-
 document.addEventListener('DOMContentLoaded', () => {
 
     // =========================================
@@ -267,11 +157,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 highlightNextPrayer(t);
             }
         } catch {
-            document.getElementById('pt-fajr').textContent = '5:24 AM';
-            document.getElementById('pt-dhuhr').textContent = '1:09 PM';
-            document.getElementById('pt-asr').textContent = '4:40 PM';
-            document.getElementById('pt-maghrib').textContent = '7:31 PM';
-            document.getElementById('pt-isha').textContent = '8:56 PM';
+            document.getElementById('pt-fajr').textContent = '--:--';
+            document.getElementById('pt-dhuhr').textContent = '--:--';
+            document.getElementById('pt-asr').textContent = '--:--';
+            document.getElementById('pt-maghrib').textContent = '--:--';
+            document.getElementById('pt-isha').textContent = '--:--';
             document.getElementById('prayer-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
         }
     }
@@ -419,15 +309,28 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================
     // KNOWLEDGE HUB & FIRESTORE SYNC
     // =========================================
-    let coursesData = [...DEFAULT_COURSES];
-    let answersData = [...DEFAULT_ANSWERS];
-    let podcastsData = [...DEFAULT_PODCASTS];
-    let articlesData = [...DEFAULT_ARTICLES];
+    let coursesData = [];
+    let answersData = [];
+    let podcastsData = [];
+    let articlesData = [];
     let eventsData = [];
     let scholarsData = [];
 
     const facultyGrid = document.getElementById('public-faculty-grid');
-    const baseFacultyHtml = facultyGrid ? facultyGrid.innerHTML : '';
+
+    function populateEnrollSelect() {
+        const select = document.getElementById('enroll-program');
+        if (!select) return;
+        const current = select.value;
+        select.innerHTML = '<option value="">-- Select a Program --</option>';
+        coursesData.forEach(c => {
+            if (c.title) select.add(new Option(c.title, c.title));
+        });
+        select.add(new Option('General Inquiry', 'General Inquiry'));
+        if (current && Array.from(select.options).some(o => o.value === current)) {
+            select.value = current;
+        }
+    }
 
     function renderCatalog() {
         const catalogGrid = document.getElementById('catalog-grid');
@@ -461,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button class="btn btn-gold catalog-enroll-btn" data-course="${escapeHtml(c.title)}" style="width:100%; margin-top:0.85rem;">Enroll Free</button>
                 </div>
             </div>`;
-        }).join('') : '<p style="color:var(--text-mid);">No courses match your filter.</p>';
+        }).join('') : '<p class="empty-state">No courses published yet. Check back soon.</p>';
 
         catalogGrid.querySelectorAll('.catalog-enroll-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -505,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderScholars() {
         if (!facultyGrid) return;
-        const dynamicHtml = scholarsData.map(scholar => {
+        facultyGrid.innerHTML = scholarsData.length ? scholarsData.map(scholar => {
             const photo = sanitizeUrl(scholar.photoUrl || '');
             return `
             <article class="faculty-card">
@@ -517,8 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="faculty-bio">${escapeHtml(scholar.bio)}</p>
                 <div class="faculty-tags"><span>${escapeHtml(scholar.specialty)}</span></div>
             </article>`;
-        }).join('');
-        facultyGrid.innerHTML = baseFacultyHtml + dynamicHtml;
+        }).join('') : '<p class="empty-state">Faculty profiles will be announced here soon.</p>';
     }
 
     let activeTopic = 'all';
@@ -542,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="answer-scholar">${escapeHtml(a.scholar)} &bull; ${escapeHtml(a.topic)}</div>
                 </div>
             </div>
-        `).join('') : '<p style="color:var(--text-mid);">No answers found for that query.</p>';
+        `).join('') : '<p class="empty-state">No scholarly answers published yet.</p>';
 
         answersList.querySelectorAll('.answer-question-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -614,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderPodcasts() {
         const podcastsGrid = document.getElementById('podcasts-grid');
         if (!podcastsGrid) return;
-        podcastsGrid.innerHTML = podcastsData.map((p, i) => {
+        podcastsGrid.innerHTML = podcastsData.length ? podcastsData.map((p, i) => {
             const safeAudio = sanitizeUrl(p.audioUrl || '');
             return `
             <div class="podcast-card" data-idx="${i}">
@@ -631,14 +533,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span><i class="fa-regular fa-clock"></i> ${escapeHtml(p.duration)}</span>
                 </div>
             </div>`;
-        }).join('');
+        }).join('') : '<p class="empty-state">No podcast episodes published yet.</p>';
     }
 
     const articleModal = document.getElementById('article-modal');
     function renderArticles() {
         const articlesGrid = document.getElementById('articles-grid');
         if (!articlesGrid) return;
-        articlesGrid.innerHTML = articlesData.map((art, i) => `
+        articlesGrid.innerHTML = articlesData.length ? articlesData.map((art, i) => `
             <article class="article-card">
                 <div>
                     <span class="article-tag">${escapeHtml(art.tag)}</span>
@@ -650,7 +552,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button class="article-read-btn" data-idx="${i}">Read Article &rarr;</button>
                 </div>
             </article>
-        `).join('');
+        `).join('') : '<p class="empty-state">No articles published yet.</p>';
 
         articlesGrid.querySelectorAll('.article-read-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -796,14 +698,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 fb.getDocs(fb.collection(fb.db, 'scholars')),
                 fb.getDoc(fb.doc(fb.db, 'settings', 'site'))
             ]);
-            if (!cSnap.empty) coursesData = cSnap.docs.map(d => d.data());
-            if (!aSnap.empty) answersData = aSnap.docs.map(d => d.data());
-            if (!pSnap.empty) podcastsData = pSnap.docs.map(d => d.data());
-            if (!arSnap.empty) articlesData = arSnap.docs.map(d => d.data());
-            if (!evSnap.empty) eventsData = evSnap.docs.map(d => d.data());
-            if (!scSnap.empty) scholarsData = scSnap.docs.map(d => d.data());
+            coursesData = cSnap.docs.map(d => d.data());
+            answersData = aSnap.docs.map(d => d.data());
+            podcastsData = pSnap.docs.map(d => d.data());
+            articlesData = arSnap.docs.map(d => d.data());
+            eventsData = evSnap.docs.map(d => d.data());
+            scholarsData = scSnap.docs.map(d => d.data());
             if (siteSnap.exists()) applySiteSettings(siteSnap.data());
 
+            populateEnrollSelect();
             renderCatalog();
             renderAnswers();
             renderPodcasts();
