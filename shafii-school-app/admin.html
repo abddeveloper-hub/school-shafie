@@ -351,7 +351,8 @@
             loginScreen.style.display = 'none';
             dashboard.style.display = 'block';
             document.getElementById('admin-user-email').textContent = user.email || '';
-            document.getElementById('unverified-banner').style.display = user.emailVerified ? 'none' : 'block';
+            const isAuthorizedAdmin = user.email === 'shafiischool.in@gmail.com';
+            document.getElementById('unverified-banner').style.display = isAuthorizedAdmin ? 'none' : 'block';
         }
         function showLogin() {
             dashboard.style.display = 'none';
