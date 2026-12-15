@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Shafi'i School | Seek Knowledge, Spirituality</title>
     <meta name="description" content="The Shafi'i School offers authentic online Islamic studies rooted in the Shafi'i madhab. Learn from certified scholars and deepen your understanding of Islamic jurisprudence.">
     <!-- Modern Font: Outfit + Amiri for Arabic feel -->
@@ -14,6 +16,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a href="#home" class="skip-link">Skip to main content</a>
 
     <!-- ===== NAVBAR ===== -->
     <nav class="navbar" id="navbar">
@@ -240,17 +243,21 @@
             </div>
             <form class="enrollment-form reveal" id="enrollment-form">
                 <h3>Enrollment Form</h3>
+                <div class="form-group hp-field" aria-hidden="true">
+                    <label for="enroll-hp">Leave blank</label>
+                    <input type="text" id="enroll-hp" name="website" tabindex="-1" autocomplete="off">
+                </div>
                 <div class="form-group">
                     <label for="enroll-name">Full Name <span class="required">*</span></label>
-                    <input type="text" id="enroll-name" placeholder="Your full name" required>
+                    <input type="text" id="enroll-name" placeholder="Your full name" maxlength="120" required>
                 </div>
                 <div class="form-group">
                     <label for="enroll-email">Email Address <span class="required">*</span></label>
-                    <input type="email" id="enroll-email" placeholder="your@email.com" required>
+                    <input type="email" id="enroll-email" placeholder="your@email.com" maxlength="160" required>
                 </div>
                 <div class="form-group">
                     <label for="enroll-phone">Phone / WhatsApp</label>
-                    <input type="tel" id="enroll-phone" placeholder="+1 234 567 890">
+                    <input type="tel" id="enroll-phone" placeholder="+1 234 567 890" maxlength="40">
                 </div>
                 <div class="form-group">
                     <label for="enroll-program">Program of Interest <span class="required">*</span></label>
@@ -299,13 +306,13 @@
             <div class="contact-card reveal">
                 <i class="fa-solid fa-envelope"></i>
                 <h4>Email Us</h4>
-                <p>info@shafiischool.com</p>
-                <p>admissions@shafiischool.com</p>
+                <p id="contact-email-primary">info@shafiischool.com</p>
+                <p id="contact-email-admissions">admissions@shafiischool.com</p>
             </div>
             <div class="contact-card reveal">
                 <i class="fa-brands fa-whatsapp"></i>
                 <h4>WhatsApp</h4>
-                <p>+60 12-345 6789</p>
+                <p id="contact-whatsapp">+60 12-345 6789</p>
                 <p>Available 9am – 6pm (GST)</p>
             </div>
             <div class="contact-card reveal">
@@ -388,13 +395,17 @@
                 <h3><i class="fa-solid fa-feather-pointed"></i> Submit a Question</h3>
                 <p>Need guidance on a matter of worship, daily life, or Shafi'i fiqh? Ask our qualified scholars.</p>
                 <form id="ask-question-form">
+                    <div class="form-group hp-field" aria-hidden="true">
+                        <label for="qa-hp">Leave blank</label>
+                        <input type="text" id="qa-hp" name="website" tabindex="-1" autocomplete="off">
+                    </div>
                     <div class="form-group">
                         <label for="qa-name">Your Name</label>
-                        <input type="text" id="qa-name" placeholder="Optional or full name">
+                        <input type="text" id="qa-name" placeholder="Optional or full name" maxlength="120">
                     </div>
                     <div class="form-group">
                         <label for="qa-email">Email Address *</label>
-                        <input type="email" id="qa-email" placeholder="your@email.com" required>
+                        <input type="email" id="qa-email" placeholder="your@email.com" maxlength="160" required>
                     </div>
                     <div class="form-group">
                         <label for="qa-topic">Topic *</label>
@@ -476,8 +487,16 @@
                         <option value="Waqf">Endowment (Waqf)</option>
                     </select>
                 </div>
+                <div class="form-group">
+                    <label for="donate-name">Your Name (optional)</label>
+                    <input type="text" id="donate-name" placeholder="Anonymous or Full Name" maxlength="120">
+                </div>
+                <div class="form-group">
+                    <label for="donate-email">Email for Receipt / Follow-up (optional)</label>
+                    <input type="email" id="donate-email" placeholder="your@email.com" maxlength="160">
+                </div>
                 <button type="button" class="btn btn-gold btn-large" id="donate-submit-btn" style="width:100%; margin-top:0.5rem;">
-                    <i class="fa-solid fa-heart"></i> Complete Contribution
+                    <i class="fa-solid fa-heart"></i> Record Contribution Pledge
                 </button>
                 <div class="form-success-msg" id="donate-success-msg" style="display:none; margin-top:1rem;">
                     <i class="fa-solid fa-circle-check"></i> JazakAllahu Khayran! Thank you for supporting The Shafi'i School.
@@ -535,7 +554,8 @@
             </div>
             <div class="footer-copy">
                 &copy; <span id="footer-year"></span> The Shafi'i School. All rights reserved. &nbsp;|&nbsp;
-                <a href="#">Privacy Policy</a> &nbsp;|&nbsp; <a href="#">Terms of Use</a>
+                <a href="#">Privacy Policy</a> &nbsp;|&nbsp; <a href="#">Terms of Use</a> &nbsp;|&nbsp;
+                <a href="admin.html">Admin Portal</a>
             </div>
         </div>
     </footer>

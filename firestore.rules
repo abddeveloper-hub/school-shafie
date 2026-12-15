@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // Publicly readable school content; only authenticated verified admins can write
+    match /{collectionName}/{docId} {
+      allow read: if collectionName in [
+        'courses', 'answers', 'podcasts', 'articles', 'events', 'scholars', 'settings'
+      ];
+      allow write: if isAdmin() && collectionName in [
+        'courses', 'answers', 'podcasts', 'articles', 'events', 'scholars', 'settings'
+      ];
+    }
+
+    // Public enrollment submissions: anyone can create with valid fields; only admin can read/update/delete
+    match /enrollments/{docId} {
+      allow create: if isNonEmptyString(request.resource.data.name, 120)
+                    && isNonEmptyString(request.resource.data.email, 160)
+                    && isNonEmptyString(request.resource.data.course, 160)
+                    && isOptionalString(request.resource.data, 'phone', 40)
+                    && isOptionalString(request.resource.data, 'level', 60)
+                    && isOptionalString(request.resource.data, 'message', 1500);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Public Q&A submissions: anyone can create with valid fields; only admin can read/update/delete
+    match /questions/{docId} {
+      allow create: if isNonEmptyString(request.resource.data.question, 2000)
+                    && isNonEmptyString(request.resource.data.email, 160)
+                    && isOptionalString(request.resource.data, 'name', 120)
+                    && isOptionalString(request.resource.data, 'topic', 60);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Public donation pledges: anyone can create with valid numeric amount; only admin can read/update/delete
+    match /donations/{docId} {
+      allow create: if request.resource.data.amount is number
+                    && request.resource.data.amount >= 1
+                    && request.resource.data.amount <= 1000000
+                    && isNonEmptyString(request.resource.data.type, 60)
+                    && isOptionalString(request.resource.data, 'name', 120)
+                    && isOptionalString(request.resource.data, 'email', 160)
+                    && isOptionalString(request.resource.data, 'frequency', 30);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

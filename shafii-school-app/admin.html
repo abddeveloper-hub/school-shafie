@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Admin Dashboard | The Shafi'i School</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,26 +12,31 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        .admin-wrap { max-width: 1200px; margin: 6.5rem auto 4rem; padding: 0 5%; }
+        .admin-wrap { max-width: 1200px; margin: 6.5rem auto 4rem; padding: 0 5%; width: min(100%, 1280px); }
         .admin-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
-        .admin-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .admin-tabs { display: flex; gap: 0.5rem; flex-wrap: nowrap; overflow-x: auto; padding: .25rem .1rem .65rem; scrollbar-width: thin; margin-bottom: 1.5rem; }
+        .admin-tabs .filter-tab { flex: 0 0 auto; white-space: nowrap; }
         .admin-panel { display: none; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.75rem; box-shadow: var(--shadow-sm); }
         .admin-panel.active { display: block; }
         .admin-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2rem; align-items: start; }
+        .admin-panel > .admin-grid > form, .admin-panel > form { min-width: 0; }
         .admin-list { display: flex; flex-direction: column; gap: 0.85rem; }
         .admin-item { border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; background: #F8FAFC; }
+        .admin-item > div:first-child { min-width: 0; overflow-wrap: anywhere; flex: 1; }
         .admin-item h4 { font-size: 1rem; margin-bottom: 0.25rem; }
         .admin-item p { font-size: 0.88rem; color: var(--text-mid); }
-        .btn-danger { background: #DC2626; color: #fff; border: none; padding: 0.4rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
+        .admin-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; flex-shrink: 0; }
+        .btn-danger { background: #DC2626; color: #fff; border: none; padding: 0.4rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+        .btn-secondary { background: #0F5132; color: #fff; border: none; padding: 0.4rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+        .status-pill { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; margin-left: 0.4rem; }
+        .status-pill.pending { background: #FEF3C7; color: #92400E; }
+        .status-pill.done { background: #DCFCE7; color: #166534; }
         #admin-dashboard .navbar { position: sticky; z-index: 100; min-height: 72px; }
-        .admin-wrap { width: min(100%, 1280px); }
-        .admin-tabs { overflow-x: auto; padding: .25rem .1rem .65rem; scrollbar-width: thin; }
-        .admin-tabs .filter-tab { flex: 0 0 auto; white-space: nowrap; }
-        .admin-panel > .admin-grid > form, .admin-panel > form { min-width: 0; }
-        .admin-item > div { min-width: 0; overflow-wrap: anywhere; }
-        .admin-item .btn-danger { flex: 0 0 auto; }
         .admin-panel h3 { margin-bottom: 1rem; }
         #admin-login-form input { width: 100%; }
+        .admin-toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; background: #0F291E; color: #fff; padding: 0.85rem 1.25rem; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); font-size: 0.9rem; display: none; max-width: 360px; }
+        .admin-toast.error { background: #991B1B; }
+        .admin-banner-warn { background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; padding: 0.85rem 1.1rem; border-radius: 10px; margin-bottom: 1.25rem; font-size: 0.9rem; display: none; }
         @media (max-width: 520px) {
             #admin-dashboard .navbar { padding: .85rem 1rem; gap: .6rem; }
             #admin-dashboard .navbar > div:last-child { gap: .4rem !important; }
@@ -42,19 +49,20 @@
 </head>
 <body>
     <div id="admin-login-screen" style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.5rem; background:var(--bg-light);">
-        <div style="background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:2rem; width:100%; max-width:400px; box-shadow:var(--shadow-md);">
+        <div style="background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:2rem; width:100%; max-width:420px; box-shadow:var(--shadow-md);">
             <div style="text-align:center; margin-bottom:1.5rem;">
                 <i class="fa-solid fa-book-open" style="color:var(--green-primary); font-size:2rem; margin-bottom:0.5rem;"></i>
                 <h2>Admin Login</h2>
                 <p style="color:var(--text-mid); font-size:0.9rem;">Sign in to manage Shafi'i School content</p>
             </div>
             <form id="admin-login-form">
-                <div class="form-group"><label for="login-user">Username</label><input type="text" id="login-user" placeholder="admin" autocomplete="username" required></div>
+                <div class="form-group"><label for="login-user">Admin Email</label><input type="email" id="login-user" placeholder="admin@shafiischool.org" autocomplete="email" required></div>
                 <div class="form-group"><label for="login-pass">Password</label><input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" required></div>
-                <p id="login-error" style="color:#DC2626; font-size:0.85rem; display:none; margin-bottom:0.75rem;">Invalid username or password.</p>
-                <button type="submit" class="btn btn-gold" style="width:100%;">Sign In</button>
+                <p id="login-error" style="color:#DC2626; font-size:0.85rem; display:none; margin-bottom:0.75rem;">Invalid email or password.</p>
+                <button type="submit" id="login-submit-btn" class="btn btn-gold" style="width:100%;">Sign In</button>
+                <button type="button" id="forgot-pass-btn" style="width:100%; margin-top:0.65rem; background:none; border:none; color:var(--green-primary); font-size:0.85rem; cursor:pointer; text-decoration:underline;">Forgot password? Send reset email</button>
             </form>
-            <p style="text-align:center; margin-top:1rem; font-size:0.82rem; color:var(--text-mid);">Demo dashboard: changes are stored in this browser only.</p>
+            <p style="text-align:center; margin-top:1rem; font-size:0.82rem; color:var(--text-mid);">Protected by Firebase Authentication &amp; Cloud Firestore.</p>
         </div>
     </div>
 
@@ -67,22 +75,28 @@
             </a>
         </div>
         <div style="display:flex; gap:0.75rem; align-items:center;">
-            <a href="index.html" class="btn btn-gold"><i class="fa-solid fa-arrow-left"></i> Back to Site</a>
+            <span id="admin-user-email" style="font-size:0.84rem; color:var(--text-mid);"></span>
+            <button type="button" id="admin-refresh-btn" class="filter-tab" title="Sync from Firestore"><i class="fa-solid fa-rotate"></i> Sync</button>
+            <a href="index.html" class="btn btn-gold"><i class="fa-solid fa-arrow-left"></i> View Site</a>
             <button type="button" id="admin-logout-btn" class="filter-tab">Logout</button>
         </div>
     </nav>
 
     <main class="admin-wrap">
+        <div id="unverified-banner" class="admin-banner-warn">
+            <strong>Action required:</strong> Your Firebase account email is not marked as verified (`email_verified == true`). Firestore security rules require a verified admin email before saving or reading private submissions.
+        </div>
+
         <div class="admin-header">
             <div>
-                <span class="section-tag">Management</span>
+                <span class="section-tag">Cloud Management</span>
                 <h1>Admin Dashboard</h1>
             </div>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
                 <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Courses:</strong> <span id="stat-courses">0</span></div>
                 <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Answers:</strong> <span id="stat-answers">0</span></div>
-                <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Podcasts:</strong> <span id="stat-podcasts">0</span></div>
-                <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Articles:</strong> <span id="stat-articles">0</span></div>
+                <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Questions:</strong> <span id="stat-questions">0</span></div>
+                <div style="background:#fff; border:1px solid #E2E8F0; padding:0.6rem 1rem; border-radius:8px; font-size:0.9rem;"><strong>Enrollments:</strong> <span id="stat-enrollments">0</span></div>
             </div>
         </div>
 
@@ -104,8 +118,8 @@
             <div class="admin-grid">
                 <form id="admin-course-form">
                     <h3>Add New Course</h3>
-                    <div class="form-group"><label>Course Title</label><input type="text" id="ac-title" required></div>
-                    <div class="form-group"><label>Track</label>
+                    <div class="form-group"><label for="ac-title">Course Title</label><input type="text" id="ac-title" maxlength="160" required></div>
+                    <div class="form-group"><label for="ac-track">Track</label>
                         <select id="ac-track">
                             <option value="fiqh">Shafi'i Fiqh</option>
                             <option value="quran">Quranic Studies</option>
@@ -113,17 +127,17 @@
                             <option value="youth">Youth</option>
                         </select>
                     </div>
-                    <div class="form-group"><label>Format</label>
+                    <div class="form-group"><label for="ac-format">Format</label>
                         <select id="ac-format"><option value="On-Demand">On-Demand</option><option value="Live">Live</option></select>
                     </div>
-                    <div class="form-group"><label>Level</label><input type="text" id="ac-level" placeholder="e.g. Beginner" required></div>
-                    <div class="form-group"><label>Scholar</label><input type="text" id="ac-scholar" required></div>
-                    <div class="form-group"><label>Duration</label><input type="text" id="ac-duration" placeholder="e.g. 8 Weeks" required></div>
-                    <div class="form-group"><label>Upload Syllabus (PDF)</label><input type="file" id="ac-syllabus" accept=".pdf"></div>
-                    <button type="submit" class="btn btn-gold" style="width:100%;">Add Course</button>
+                    <div class="form-group"><label for="ac-level">Level</label><input type="text" id="ac-level" placeholder="e.g. Beginner" maxlength="60" required></div>
+                    <div class="form-group"><label for="ac-scholar">Scholar</label><input type="text" id="ac-scholar" maxlength="120" required></div>
+                    <div class="form-group"><label for="ac-duration">Duration</label><input type="text" id="ac-duration" placeholder="e.g. 8 Weeks" maxlength="60" required></div>
+                    <div class="form-group"><label for="ac-syllabus-url">Syllabus PDF URL (optional)</label><input type="url" id="ac-syllabus-url" placeholder="https://.../syllabus.pdf"></div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Publish Course</button>
                 </form>
                 <div>
-                    <h3 style="margin-bottom:1rem;">Existing Courses</h3>
+                    <h3 style="margin-bottom:1rem;">Published Courses</h3>
                     <div class="admin-list" id="admin-courses-list"></div>
                 </div>
             </div>
@@ -134,7 +148,7 @@
             <div class="admin-grid">
                 <form id="admin-answer-form">
                     <h3>Publish New Answer</h3>
-                    <div class="form-group"><label>Topic</label>
+                    <div class="form-group"><label for="aa-topic">Topic</label>
                         <select id="aa-topic">
                             <option value="Purification">Purification</option>
                             <option value="Prayer">Prayer</option>
@@ -142,9 +156,9 @@
                             <option value="Family">Family</option>
                         </select>
                     </div>
-                    <div class="form-group"><label>Question</label><input type="text" id="aa-question" required></div>
-                    <div class="form-group"><label>Scholarly Answer</label><textarea id="aa-answer" rows="4" required></textarea></div>
-                    <div class="form-group"><label>Scholar Name</label><input type="text" id="aa-scholar" placeholder="Answered by Shaykh..." required></div>
+                    <div class="form-group"><label for="aa-question">Question</label><input type="text" id="aa-question" maxlength="400" required></div>
+                    <div class="form-group"><label for="aa-answer">Scholarly Answer</label><textarea id="aa-answer" rows="4" maxlength="5000" required></textarea></div>
+                    <div class="form-group"><label for="aa-scholar">Scholar Name</label><input type="text" id="aa-scholar" placeholder="Answered by Shaykh..." maxlength="120" required></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Publish Answer</button>
                 </form>
                 <div>
@@ -154,9 +168,10 @@
             </div>
         </section>
 
+        <!-- Submitted Questions Panel -->
         <section class="admin-panel" id="panel-questions">
-            <h3>Questions submitted from the public site</h3>
-            <p style="color:var(--text-mid); margin-bottom:1rem;">Submissions are visible only in this browser because this site has no server or shared database.</p>
+            <h3>Submitted Questions from Visitors</h3>
+            <p style="color:var(--text-mid); margin-bottom:1rem;">Questions submitted on the public site appear here in real time from Cloud Firestore.</p>
             <div class="admin-list" id="admin-questions-list"></div>
         </section>
 
@@ -164,12 +179,12 @@
         <section class="admin-panel" id="panel-podcasts">
             <div class="admin-grid">
                 <form id="admin-podcast-form">
-                    <h3>Upload Podcast Episode</h3>
-                    <div class="form-group"><label>Show Name</label><input type="text" id="ap-show" placeholder="e.g. Seekers Answers – Shafi'i" required></div>
-                    <div class="form-group"><label>Episode Title</label><input type="text" id="ap-title" required></div>
-                    <div class="form-group"><label>Host / Scholar</label><input type="text" id="ap-host" required></div>
-                    <div class="form-group"><label>Duration</label><input type="text" id="ap-duration" placeholder="e.g. 28:15" required></div>
-                    <div class="form-group"><label for="ap-file">Audio URL (MP3 or streaming link)</label><input type="url" id="ap-file" placeholder="https://…/episode.mp3"></div>
+                    <h3>Publish Podcast Episode</h3>
+                    <div class="form-group"><label for="ap-show">Show Name</label><input type="text" id="ap-show" placeholder="e.g. Seekers Answers – Shafi'i" maxlength="120" required></div>
+                    <div class="form-group"><label for="ap-title">Episode Title</label><input type="text" id="ap-title" maxlength="200" required></div>
+                    <div class="form-group"><label for="ap-host">Host / Scholar</label><input type="text" id="ap-host" maxlength="120" required></div>
+                    <div class="form-group"><label for="ap-duration">Duration</label><input type="text" id="ap-duration" placeholder="e.g. 28:15" maxlength="30" required></div>
+                    <div class="form-group"><label for="ap-file">Audio URL (HTTPS MP3 or streaming link)</label><input type="url" id="ap-file" placeholder="https://.../episode.mp3"></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Publish Episode</button>
                 </form>
                 <div>
@@ -184,11 +199,12 @@
             <div class="admin-grid">
                 <form id="admin-article-form">
                     <h3>Publish New Article</h3>
-                    <div class="form-group"><label>Tag</label><input type="text" id="ar-tag" placeholder="e.g. Spirituality" required></div>
-                    <div class="form-group"><label>Title</label><input type="text" id="ar-title" required></div>
-                    <div class="form-group"><label>Author</label><input type="text" id="ar-author" required></div>
-                    <div class="form-group"><label>Cover Image</label><input type="file" id="ar-image" accept="image/*"></div>
-                    <div class="form-group"><label>Excerpt / Body</label><textarea id="ar-excerpt" rows="4" required></textarea></div>
+                    <div class="form-group"><label for="ar-tag">Tag</label><input type="text" id="ar-tag" placeholder="e.g. Spirituality" maxlength="60" required></div>
+                    <div class="form-group"><label for="ar-title">Title</label><input type="text" id="ar-title" maxlength="200" required></div>
+                    <div class="form-group"><label for="ar-author">Author</label><input type="text" id="ar-author" maxlength="120" required></div>
+                    <div class="form-group"><label for="ar-readtime">Read Time</label><input type="text" id="ar-readtime" value="4 min read" maxlength="40" required></div>
+                    <div class="form-group"><label for="ar-excerpt">Short Excerpt</label><textarea id="ar-excerpt" rows="2" maxlength="400" required></textarea></div>
+                    <div class="form-group"><label for="ar-body">Full Article Body (separate paragraphs with blank lines)</label><textarea id="ar-body" rows="5" maxlength="15000" required></textarea></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Publish Article</button>
                 </form>
                 <div>
@@ -203,11 +219,11 @@
             <div class="admin-grid">
                 <form id="admin-event-form">
                     <h3>Add Upcoming Event</h3>
-                    <div class="form-group"><label>Event Title</label><input type="text" id="ae-title" required></div>
-                    <div class="form-group"><label>Date &amp; Time</label><input type="text" id="ae-date" placeholder="e.g. Dec 20, 2026 • 7:00 PM" required></div>
-                    <div class="form-group"><label>Location / Online Link</label><input type="text" id="ae-location" placeholder="Online / Main Hall" required></div>
-                    <div class="form-group"><label>Event details</label><textarea id="ae-description" rows="3" placeholder="What should visitors know about this event?"></textarea></div>
-                    <button type="submit" class="btn btn-gold" style="width:100%;">Add Event</button>
+                    <div class="form-group"><label for="ae-title">Event Title</label><input type="text" id="ae-title" maxlength="160" required></div>
+                    <div class="form-group"><label for="ae-date">Date &amp; Time</label><input type="text" id="ae-date" placeholder="e.g. Dec 20, 2026 • 7:00 PM" maxlength="100" required></div>
+                    <div class="form-group"><label for="ae-location">Location / Online Link</label><input type="text" id="ae-location" placeholder="Online / Main Hall" maxlength="160" required></div>
+                    <div class="form-group"><label for="ae-description">Event details</label><textarea id="ae-description" rows="3" maxlength="1000" placeholder="What should visitors know about this event?"></textarea></div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Publish Event</button>
                 </form>
                 <div>
                     <h3 style="margin-bottom:1rem;">Upcoming Events</h3>
@@ -215,16 +231,17 @@
                 </div>
             </div>
         </section>
+
         <!-- Scholars Panel -->
         <section class="admin-panel" id="panel-scholars">
             <div class="admin-grid">
                 <form id="admin-scholar-form">
                     <h3>Add Scholar / Faculty</h3>
-                    <div class="form-group"><label>Scholar Name</label><input type="text" id="as-name" placeholder="e.g. Shaykh Ahmad al-Shafi'i" required></div>
-                    <div class="form-group"><label>Title / Role</label><input type="text" id="as-role" placeholder="e.g. Senior Fiqh Instructor" required></div>
-                    <div class="form-group"><label>Specialty</label><input type="text" id="as-specialty" placeholder="e.g. Shafi'i Jurisprudence" required></div>
-                    <div class="form-group"><label>Photo</label><input type="file" id="as-photo" accept="image/*"></div>
-                    <div class="form-group"><label>Short Bio</label><textarea id="as-bio" rows="3" required></textarea></div>
+                    <div class="form-group"><label for="as-name">Scholar Name</label><input type="text" id="as-name" placeholder="e.g. Shaykh Ahmad al-Shafi'i" maxlength="120" required></div>
+                    <div class="form-group"><label for="as-role">Title / Role</label><input type="text" id="as-role" placeholder="e.g. Senior Fiqh Instructor" maxlength="120" required></div>
+                    <div class="form-group"><label for="as-specialty">Specialty</label><input type="text" id="as-specialty" placeholder="e.g. Shafi'i Jurisprudence" maxlength="120" required></div>
+                    <div class="form-group"><label for="as-photo-url">Photo URL (optional HTTPS)</label><input type="url" id="as-photo-url" placeholder="https://.../photo.jpg"></div>
+                    <div class="form-group"><label for="as-bio">Short Bio</label><textarea id="as-bio" rows="3" maxlength="800" required></textarea></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Add Scholar</button>
                 </form>
                 <div>
@@ -233,14 +250,16 @@
                 </div>
             </div>
         </section>
+
         <!-- Enrollments Panel -->
         <section class="admin-panel" id="panel-enrollments">
             <div class="admin-grid">
                 <form id="admin-enroll-form">
                     <h3>Add Student Enrollment</h3>
-                    <div class="form-group"><label>Student Name</label><input type="text" id="ae-name" required></div>
-                    <div class="form-group"><label>Email</label><input type="email" id="ae-email" required></div>
-                    <div class="form-group"><label>Course / Program</label><input type="text" id="ae-course" required></div>
+                    <div class="form-group"><label for="ae-name">Student Name</label><input type="text" id="ae-name" maxlength="120" required></div>
+                    <div class="form-group"><label for="ae-email">Email</label><input type="email" id="ae-email" maxlength="160" required></div>
+                    <div class="form-group"><label for="ae-course">Course / Program</label><input type="text" id="ae-course" maxlength="160" required></div>
+                    <div class="form-group"><label for="ae-level">Knowledge Level</label><input type="text" id="ae-level" placeholder="Beginner / Intermediate" maxlength="60"></div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Add Enrollment</button>
                 </form>
                 <div>
@@ -255,9 +274,9 @@
             <div class="admin-grid">
                 <form id="admin-donate-form">
                     <h3>Record Donation / Zakat</h3>
-                    <div class="form-group"><label>Donor Name</label><input type="text" id="ad-name" placeholder="Anonymous or Name" required></div>
-                    <div class="form-group"><label>Amount ($)</label><input type="number" id="ad-amount" min="1" required></div>
-                    <div class="form-group"><label>Type</label>
+                    <div class="form-group"><label for="ad-name">Donor Name</label><input type="text" id="ad-name" placeholder="Anonymous or Name" maxlength="120" required></div>
+                    <div class="form-group"><label for="ad-amount">Amount ($)</label><input type="number" id="ad-amount" min="1" max="1000000" required></div>
+                    <div class="form-group"><label for="ad-type">Type</label>
                         <select id="ad-type"><option value="Sadaqah Jariyah">Sadaqah Jariyah</option><option value="Zakat">Zakat</option><option value="Waqf">Waqf</option></select>
                     </div>
                     <button type="submit" class="btn btn-gold" style="width:100%;">Record Contribution</button>
@@ -271,44 +290,73 @@
 
         <!-- Site Settings Panel -->
         <section class="admin-panel" id="panel-settings">
-            <form id="admin-settings-form" style="max-width:520px;">
-                <h3 style="margin-bottom:1rem;">Site &amp; Security Settings</h3>
-                <div class="form-group"><label>School Name</label><input type="text" id="set-name" value="The Shafi'i School"></div>
-                <div class="form-group"><label>Contact Email</label><input type="email" id="set-email" value="info@shafiischool.org"></div>
-                <div class="form-group"><label>New Admin Password (leave blank to keep current)</label><input type="password" id="set-pass" placeholder="Enter new password"></div>
-                <button type="submit" class="btn btn-gold">Save Settings</button>
-                <p id="settings-saved-msg" style="color:var(--green-primary); font-size:0.9rem; display:none; margin-top:0.75rem;">Settings saved!</p>
+            <form id="admin-settings-form" style="max-width:560px;">
+                <h3 style="margin-bottom:1rem;">Site &amp; Contact Settings</h3>
+                <div class="form-group"><label for="set-name">School Name</label><input type="text" id="set-name" value="The Shafi'i School" maxlength="120" required></div>
+                <div class="form-group"><label for="set-email">Public Contact Email</label><input type="email" id="set-email" value="info@shafiischool.com" maxlength="160" required></div>
+                <div class="form-group"><label for="set-admissions-email">Admissions Email</label><input type="email" id="set-admissions-email" value="admissions@shafiischool.com" maxlength="160"></div>
+                <div class="form-group"><label for="set-whatsapp">WhatsApp Number</label><input type="text" id="set-whatsapp" value="+60 12-345 6789" maxlength="40"></div>
+                <button type="submit" class="btn btn-gold">Save Settings to Cloud</button>
+                <p id="settings-saved-msg" style="color:var(--green-primary); font-size:0.9rem; display:none; margin-top:0.75rem;">Settings saved to Cloud Firestore!</p>
             </form>
+            <hr style="margin:2rem 0; border:none; border-top:1px solid #E2E8F0;">
+            <div style="max-width:560px;">
+                <h3 style="margin-bottom:0.5rem;">Admin Security</h3>
+                <p style="color:var(--text-mid); font-size:0.9rem; margin-bottom:1rem;">Passwords are managed securely by Firebase Authentication. Click below to receive a password reset link at your signed-in admin email.</p>
+                <button type="button" id="send-reset-btn" class="filter-tab">Send Password Reset Email</button>
+            </div>
         </section>
     </main>
     </div>
+
+    <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
 
     <script type="module" src="firebase-config.js"></script>
     <script>
         const loginScreen = document.getElementById('admin-login-screen');
         const dashboard = document.getElementById('admin-dashboard');
-        function showDashboard() {
+        const loginError = document.getElementById('login-error');
+        const loginBtn = document.getElementById('login-submit-btn');
+        const toastEl = document.getElementById('admin-toast');
+        const trackLabels = { fiqh: "Shafi'i Fiqh", quran: 'Quranic Studies', arabic: 'Arabic', youth: 'Youth' };
+        let failedAttempts = 0;
+        let lockUntil = 0;
+        let currentUser = null;
+        let toastTimer = null;
+
+        const state = {
+            courses: [], answers: [], questions: [], podcasts: [],
+            articles: [], events: [], scholars: [], enrollments: [], donations: []
+        };
+
+        function showToast(msg, isError = false) {
+            toastEl.textContent = msg;
+            toastEl.classList.toggle('error', isError);
+            toastEl.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 3500);
+        }
+
+        function escapeHtml(value = '') {
+            return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        function sanitizeUrl(url = '') {
+            const trimmed = String(url).trim();
+            if (!trimmed) return '';
+            return /^https?:\/\//i.test(trimmed) ? trimmed : '';
+        }
+
+        function showDashboard(user) {
             loginScreen.style.display = 'none';
             dashboard.style.display = 'block';
+            document.getElementById('admin-user-email').textContent = user.email || '';
+            document.getElementById('unverified-banner').style.display = user.emailVerified ? 'none' : 'block';
         }
-        if (sessionStorage.getItem('shafii_admin_auth') === '1') showDashboard();
-
-        document.getElementById('admin-login-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const u = document.getElementById('login-user').value.trim();
-            const p = document.getElementById('login-pass').value;
-            if (u === 'admin' && p === (localStorage.getItem('shafii_admin_pass') || 'shafii2026')) {
-                sessionStorage.setItem('shafii_admin_auth', '1');
-                showDashboard();
-            } else {
-                document.getElementById('login-error').style.display = 'block';
-            }
-        });
-        document.getElementById('admin-logout-btn').addEventListener('click', () => {
-            sessionStorage.removeItem('shafii_admin_auth');
-            location.reload();
-        });
-        const trackLabels = { fiqh: "Shafi'i Fiqh", quran: 'Quranic Studies', arabic: 'Arabic', youth: 'Youth' };
+        function showLogin() {
+            dashboard.style.display = 'none';
+            loginScreen.style.display = 'flex';
+        }
 
         document.querySelectorAll('.admin-tabs .filter-tab').forEach(tab => {
             tab.addEventListener('click', () => {
@@ -319,205 +367,357 @@
             });
         });
 
-        function getStore(key, fallback = []) {
-            try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
-        }
-        function setStore(key, val) {
-            try { localStorage.setItem(key, JSON.stringify(val)); }
-            catch { alert('Browser storage is full or unavailable. Remove some media or use smaller files.'); }
+        async function fetchCollection(name) {
+            const fb = window.shafiiFirebase;
+            const q = fb.query(fb.collection(fb.db, name), fb.orderBy('createdAt', 'desc'));
+            try {
+                const snap = await fb.getDocs(q);
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            } catch {
+                // Fallback if documents lack createdAt index/field
+                const snap = await fb.getDocs(fb.collection(fb.db, name));
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            }
         }
 
-        function escapeHtml(value = '') {
-            return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        async function loadAllFromFirestore() {
+            const fb = window.shafiiFirebase;
+            if (!fb?.db || !currentUser) return;
+            const collections = ['courses', 'answers', 'questions', 'podcasts', 'articles', 'events', 'scholars', 'enrollments', 'donations'];
+            await Promise.all(collections.map(async (col) => {
+                try {
+                    state[col] = await fetchCollection(col);
+                } catch (err) {
+                    console.warn(`Could not read ${col}:`, err.message);
+                }
+            }));
+            try {
+                const siteSnap = await fb.getDoc(fb.doc(fb.db, 'settings', 'site'));
+                if (siteSnap.exists()) {
+                    const s = siteSnap.data();
+                    if (s.schoolName) document.getElementById('set-name').value = s.schoolName;
+                    if (s.contactEmail) document.getElementById('set-email').value = s.contactEmail;
+                    if (s.admissionsEmail) document.getElementById('set-admissions-email').value = s.admissionsEmail;
+                    if (s.whatsapp) document.getElementById('set-whatsapp').value = s.whatsapp;
+                }
+            } catch (err) {
+                console.warn('Could not read settings:', err.message);
+            }
+            renderAdminLists();
         }
 
         function renderAdminLists() {
-            const courses = getStore('shafii_courses');
-            document.getElementById('stat-courses').textContent = courses.length;
-            document.getElementById('admin-courses-list').innerHTML = courses.length
-                ? courses.map((c, i) => `<div class="admin-item"><div><h4>${escapeHtml(c.title)}</h4><p>${escapeHtml(c.trackLabel)} • ${escapeHtml(c.format)} • ${escapeHtml(c.scholar)}${c.syllabus ? ' • PDF: ' + escapeHtml(c.syllabus) : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_courses', ${i})">Delete</button></div>`).join('')
-                : '<p style="color:var(--text-mid)">No custom courses added yet. Add one on the left.</p>';
+            document.getElementById('stat-courses').textContent = state.courses.length;
+            document.getElementById('admin-courses-list').innerHTML = state.courses.length
+                ? state.courses.map(c => `<div class="admin-item"><div><h4>${escapeHtml(c.title)}</h4><p>${escapeHtml(c.trackLabel)} • ${escapeHtml(c.format)} • ${escapeHtml(c.scholar)}${c.syllabusUrl ? ' • Syllabus linked' : ''}</p></div><div class="admin-actions"><button class="btn-danger" data-del="courses" data-id="${escapeHtml(c.id)}">Delete</button></div></div>`).join('')
+                : '<p style="color:var(--text-mid)">No courses published in Firestore yet.</p>';
 
-            const answers = getStore('shafii_answers');
-            document.getElementById('stat-answers').textContent = answers.length;
-            document.getElementById('admin-answers-list').innerHTML = answers.length
-                ? answers.map((a, i) => `<div class="admin-item"><div><h4>${escapeHtml(a.question)}</h4><p>${escapeHtml(a.topic)} • ${escapeHtml(a.scholar)}</p></div><button class="btn-danger" onclick="delItem('shafii_answers', ${i})">Delete</button></div>`).join('')
-                : '<p style="color:var(--text-mid)">No custom answers added yet.</p>';
+            document.getElementById('stat-answers').textContent = state.answers.length;
+            document.getElementById('admin-answers-list').innerHTML = state.answers.length
+                ? state.answers.map(a => `<div class="admin-item"><div><h4>${escapeHtml(a.question)}</h4><p>${escapeHtml(a.topic)} • ${escapeHtml(a.scholar)}</p></div><div class="admin-actions"><button class="btn-danger" data-del="answers" data-id="${escapeHtml(a.id)}">Delete</button></div></div>`).join('')
+                : '<p style="color:var(--text-mid)">No answers published in Firestore yet.</p>';
 
-            const podcasts = getStore('shafii_podcasts');
-            document.getElementById('stat-podcasts').textContent = podcasts.length;
-            document.getElementById('admin-podcasts-list').innerHTML = podcasts.length
-                ? podcasts.map((p, i) => `<div class="admin-item"><div><h4>${escapeHtml(p.title)}</h4><p>${escapeHtml(p.show)} • ${escapeHtml(p.host)} • ${escapeHtml(p.duration)}${p.audioUrl ? ' • Audio linked' : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_podcasts', ${i})">Delete</button></div>`).join('')
-                : '<p style="color:var(--text-mid)">No custom podcast episodes uploaded yet.</p>';
+            document.getElementById('stat-questions').textContent = state.questions.length;
+            document.getElementById('admin-questions-list').innerHTML = state.questions.length
+                ? state.questions.map(q => {
+                    const done = q.status === 'answered';
+                    return `<div class="admin-item"><div><h4>${escapeHtml(q.question)} <span class="status-pill ${done ? 'done' : 'pending'}">${done ? 'Answered' : 'Pending'}</span></h4><p>${escapeHtml(q.topic)} • ${escapeHtml(q.name || 'Anonymous')} • ${escapeHtml(q.email)}</p></div><div class="admin-actions"><button class="btn-secondary" data-toggle="questions" data-id="${escapeHtml(q.id)}" data-status="${done ? 'pending' : 'answered'}">${done ? 'Reopen' : 'Mark Answered'}</button><button class="btn-danger" data-del="questions" data-id="${escapeHtml(q.id)}">Delete</button></div></div>`;
+                }).join('')
+                : '<p style="color:var(--text-mid)">No visitor questions submitted yet.</p>';
 
-            const articles = getStore('shafii_articles');
-            document.getElementById('stat-articles').textContent = articles.length;
-            document.getElementById('admin-articles-list').innerHTML = articles.length
-                ? articles.map((ar, i) => `<div class="admin-item"><div><h4>${escapeHtml(ar.title)}</h4><p>${escapeHtml(ar.tag)} • ${escapeHtml(ar.author)}${ar.imageName ? ' • Image: ' + escapeHtml(ar.imageName) : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_articles', ${i})">Delete</button></div>`).join('')
-                : '<p style="color:var(--text-mid)">No custom articles added yet.</p>';
+            document.getElementById('admin-podcasts-list').innerHTML = state.podcasts.length
+                ? state.podcasts.map(p => `<div class="admin-item"><div><h4>${escapeHtml(p.title)}</h4><p>${escapeHtml(p.show)} • ${escapeHtml(p.host)} • ${escapeHtml(p.duration)}${p.audioUrl ? ' • Audio linked' : ''}</p></div><div class="admin-actions"><button class="btn-danger" data-del="podcasts" data-id="${escapeHtml(p.id)}">Delete</button></div></div>`).join('')
+                : '<p style="color:var(--text-mid)">No podcast episodes published yet.</p>';
 
-            const questions = getStore('shafii_questions');
-            document.getElementById('admin-questions-list').innerHTML = questions.length
-                ? questions.map((q, i) => `<div class="admin-item"><div><h4>${escapeHtml(q.question)}</h4><p>${escapeHtml(q.topic)} • ${escapeHtml(q.name || 'Anonymous')} • ${escapeHtml(q.email)}</p></div><button class="btn-danger" onclick="delItem('shafii_questions', ${i})">Remove</button></div>`).join('')
-                : '<p style="color:var(--text-mid)">No questions submitted on this browser yet.</p>';
+            document.getElementById('admin-articles-list').innerHTML = state.articles.length
+                ? state.articles.map(ar => `<div class="admin-item"><div><h4>${escapeHtml(ar.title)}</h4><p>${escapeHtml(ar.tag)} • ${escapeHtml(ar.author)} • ${escapeHtml(ar.readTime || '4 min read')}</p></div><div class="admin-actions"><button class="btn-danger" data-del="articles" data-id="${escapeHtml(ar.id)}">Delete</button></div></div>`).join('')
+                : '<p style="color:var(--text-mid)">No articles published yet.</p>';
 
-            const events = getStore('shafii_events');
-            document.getElementById('admin-events-list').innerHTML = events.length
-                ? events.map((ev, i) => `<div class="admin-item"><div><h4>${escapeHtml(ev.title)}</h4><p>${escapeHtml(ev.date)} • ${escapeHtml(ev.location)}</p></div><button class="btn-danger" onclick="delItem('shafii_events', ${i})">Delete</button></div>`).join('')
-                : '<p style="color:var(--text-mid)">No custom events added yet.</p>';
+            document.getElementById('admin-events-list').innerHTML = state.events.length
+                ? state.events.map(ev => `<div class="admin-item"><div><h4>${escapeHtml(ev.title)}</h4><p>${escapeHtml(ev.date)} • ${escapeHtml(ev.location)}</p></div><div class="admin-actions"><button class="btn-danger" data-del="events" data-id="${escapeHtml(ev.id)}">Delete</button></div></div>`).join('')
+                : '<p style="color:var(--text-mid)">No upcoming events published yet.</p>';
 
-            const scholars = getStore('shafii_scholars');
-            document.getElementById('admin-scholars-list').innerHTML = scholars.length
-                ? scholars.map((s, i) => `<div class="admin-item"><div><h4>${escapeHtml(s.name)}</h4><p>${escapeHtml(s.role)} • ${escapeHtml(s.specialty)}${s.photoName ? ' • Photo: ' + escapeHtml(s.photoName) : ''}</p></div><button class="btn-danger" onclick="delItem('shafii_scholars', ${i})">Delete</button></div>`).join('')
+            document.getElementById('admin-scholars-list').innerHTML = state.scholars.length
+                ? state.scholars.map(s => `<div class="admin-item"><div><h4>${escapeHtml(s.name)}</h4><p>${escapeHtml(s.role)} • ${escapeHtml(s.specialty)}</p></div><div class="admin-actions"><button class="btn-danger" data-del="scholars" data-id="${escapeHtml(s.id)}">Delete</button></div></div>`).join('')
                 : '<p style="color:var(--text-mid)">No custom scholars added yet.</p>';
 
-            const enrollments = getStore('shafii_enrollments');
-            document.getElementById('admin-enrollments-list').innerHTML = enrollments.length
-                ? enrollments.map((en, i) => `<div class="admin-item"><div><h4>${escapeHtml(en.name)}</h4><p>${escapeHtml(en.email)} • ${escapeHtml(en.course)}</p></div><button class="btn-danger" onclick="delItem('shafii_enrollments', ${i})">Remove</button></div>`).join('')
-                : '<p style="color:var(--text-mid)">No enrollments recorded yet.</p>';
+            document.getElementById('stat-enrollments').textContent = state.enrollments.length;
+            document.getElementById('admin-enrollments-list').innerHTML = state.enrollments.length
+                ? state.enrollments.map(en => {
+                    const done = en.status === 'contacted';
+                    return `<div class="admin-item"><div><h4>${escapeHtml(en.name)} <span class="status-pill ${done ? 'done' : 'pending'}">${done ? 'Contacted' : 'New'}</span></h4><p>${escapeHtml(en.email)}${en.phone ? ' • ' + escapeHtml(en.phone) : ''} • ${escapeHtml(en.course)}${en.level ? ' (' + escapeHtml(en.level) + ')' : ''}</p>${en.message ? `<p style="margin-top:0.25rem;">"${escapeHtml(en.message)}"</p>` : ''}</div><div class="admin-actions"><button class="btn-secondary" data-toggle="enrollments" data-id="${escapeHtml(en.id)}" data-status="${done ? 'new' : 'contacted'}">${done ? 'Mark New' : 'Mark Contacted'}</button><button class="btn-danger" data-del="enrollments" data-id="${escapeHtml(en.id)}">Remove</button></div></div>`;
+                }).join('')
+                : '<p style="color:var(--text-mid)">No student enrollments recorded yet.</p>';
 
-            const donations = getStore('shafii_donations');
-            document.getElementById('admin-donations-list').innerHTML = donations.length
-                ? donations.map((d, i) => `<div class="admin-item"><div><h4>$${escapeHtml(d.amount)} — ${escapeHtml(d.type)}</h4><p>${escapeHtml(d.name)}</p></div><button class="btn-danger" onclick="delItem('shafii_donations', ${i})">Delete</button></div>`).join('')
-                : '<p style="color:var(--text-mid)">No donations recorded yet.</p>';
+            document.getElementById('admin-donations-list').innerHTML = state.donations.length
+                ? state.donations.map(d => `<div class="admin-item"><div><h4>$${escapeHtml(d.amount)} — ${escapeHtml(d.type)}${d.frequency ? ' (' + escapeHtml(d.frequency) + ')' : ''}</h4><p>${escapeHtml(d.name || 'Anonymous')}${d.email ? ' • ' + escapeHtml(d.email) : ''}</p></div><div class="admin-actions"><button class="btn-danger" data-del="donations" data-id="${escapeHtml(d.id)}">Delete</button></div></div>`).join('')
+                : '<p style="color:var(--text-mid)">No contributions logged yet.</p>';
         }
 
-        window.delItem = function(key, idx) {
-            const list = getStore(key);
-            list.splice(idx, 1);
-            setStore(key, list);
-            renderAdminLists();
-        };
+        document.addEventListener('click', async (e) => {
+            const delBtn = e.target.closest('[data-del]');
+            const toggleBtn = e.target.closest('[data-toggle]');
+            const fb = window.shafiiFirebase;
+            if (!fb?.db) return;
+
+            if (delBtn) {
+                const col = delBtn.dataset.del;
+                const id = delBtn.dataset.id;
+                if (!confirm('Delete this item permanently from Cloud Firestore?')) return;
+                delBtn.disabled = true;
+                try {
+                    await fb.deleteDoc(fb.doc(fb.db, col, id));
+                    state[col] = state[col].filter(item => item.id !== id);
+                    renderAdminLists();
+                    showToast('Item deleted.');
+                } catch (err) {
+                    showToast('Delete failed: ' + err.message, true);
+                    delBtn.disabled = false;
+                }
+            } else if (toggleBtn) {
+                const col = toggleBtn.dataset.toggle;
+                const id = toggleBtn.dataset.id;
+                const nextStatus = toggleBtn.dataset.status;
+                toggleBtn.disabled = true;
+                try {
+                    await fb.updateDoc(fb.doc(fb.db, col, id), { status: nextStatus });
+                    const target = state[col].find(item => item.id === id);
+                    if (target) target.status = nextStatus;
+                    renderAdminLists();
+                    showToast('Status updated.');
+                } catch (err) {
+                    showToast('Update failed: ' + err.message, true);
+                    toggleBtn.disabled = false;
+                }
+            }
+        });
+
+        async function createDoc(form, colName, buildPayload) {
+            const fb = window.shafiiFirebase;
+            const btn = form.querySelector('button[type="submit"]');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            try {
+                const payload = buildPayload();
+                payload.createdAt = fb.serverTimestamp();
+                const ref = await fb.addDoc(fb.collection(fb.db, colName), payload);
+                state[colName].unshift({ id: ref.id, ...payload });
+                form.reset();
+                renderAdminLists();
+                showToast('Published to Cloud Firestore!');
+            } catch (err) {
+                showToast('Save failed: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        }
 
         document.getElementById('admin-course-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const track = document.getElementById('ac-track').value;
-            const list = getStore('shafii_courses');
-            list.unshift({
-                title: document.getElementById('ac-title').value,
+            const syllabusUrl = sanitizeUrl(document.getElementById('ac-syllabus-url').value);
+            createDoc(e.target, 'courses', () => ({
+                title: document.getElementById('ac-title').value.trim(),
                 track,
                 trackLabel: trackLabels[track],
                 format: document.getElementById('ac-format').value,
-                level: document.getElementById('ac-level').value,
-                scholar: document.getElementById('ac-scholar').value,
-                duration: document.getElementById('ac-duration').value,
-                syllabus: document.getElementById('ac-syllabus').files[0]?.name || ''
-            });
-            setStore('shafii_courses', list);
-            e.target.reset();
-            renderAdminLists();
+                level: document.getElementById('ac-level').value.trim(),
+                scholar: document.getElementById('ac-scholar').value.trim(),
+                duration: document.getElementById('ac-duration').value.trim(),
+                syllabusUrl
+            }));
         });
 
         document.getElementById('admin-answer-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const list = getStore('shafii_answers');
-            list.unshift({
+            createDoc(e.target, 'answers', () => ({
                 topic: document.getElementById('aa-topic').value,
-                question: document.getElementById('aa-question').value,
-                answer: document.getElementById('aa-answer').value,
-                scholar: document.getElementById('aa-scholar').value
-            });
-            setStore('shafii_answers', list);
-            e.target.reset();
-            renderAdminLists();
+                question: document.getElementById('aa-question').value.trim(),
+                answer: document.getElementById('aa-answer').value.trim(),
+                scholar: document.getElementById('aa-scholar').value.trim()
+            }));
         });
 
         document.getElementById('admin-podcast-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const list = getStore('shafii_podcasts');
-            list.unshift({
-                show: document.getElementById('ap-show').value,
-                title: document.getElementById('ap-title').value,
-                host: document.getElementById('ap-host').value,
-                duration: document.getElementById('ap-duration').value,
-                audioUrl: document.getElementById('ap-file').value.trim()
-            });
-            setStore('shafii_podcasts', list);
-            e.target.reset();
-            renderAdminLists();
+            const audioUrl = sanitizeUrl(document.getElementById('ap-file').value);
+            createDoc(e.target, 'podcasts', () => ({
+                show: document.getElementById('ap-show').value.trim(),
+                title: document.getElementById('ap-title').value.trim(),
+                host: document.getElementById('ap-host').value.trim(),
+                duration: document.getElementById('ap-duration').value.trim(),
+                audioUrl
+            }));
         });
 
         document.getElementById('admin-article-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const list = getStore('shafii_articles');
-            const excerpt = document.getElementById('ar-excerpt').value;
-            list.unshift({
-                tag: document.getElementById('ar-tag').value,
-                title: document.getElementById('ar-title').value,
-                author: document.getElementById('ar-author').value,
-                imageName: document.getElementById('ar-image').files[0]?.name || '',
-                readTime: '4 min read',
-                excerpt,
-                body: [excerpt]
-            });
-            setStore('shafii_articles', list);
-            e.target.reset();
-            renderAdminLists();
+            const bodyText = document.getElementById('ar-body').value.trim();
+            const paragraphs = bodyText.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            createDoc(e.target, 'articles', () => ({
+                tag: document.getElementById('ar-tag').value.trim(),
+                title: document.getElementById('ar-title').value.trim(),
+                author: document.getElementById('ar-author').value.trim(),
+                readTime: document.getElementById('ar-readtime').value.trim() || '4 min read',
+                excerpt: document.getElementById('ar-excerpt').value.trim(),
+                body: paragraphs.length ? paragraphs : [document.getElementById('ar-excerpt').value.trim()]
+            }));
         });
 
         document.getElementById('admin-event-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const list = getStore('shafii_events');
-            list.unshift({
+            createDoc(e.target, 'events', () => ({
                 title: document.getElementById('ae-title').value.trim(),
                 date: document.getElementById('ae-date').value.trim(),
                 location: document.getElementById('ae-location').value.trim(),
                 description: document.getElementById('ae-description').value.trim()
-            });
-            setStore('shafii_events', list);
-            e.target.reset();
-            renderAdminLists();
+            }));
         });
 
         document.getElementById('admin-scholar-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const list = getStore('shafii_scholars');
-            list.unshift({
-                name: document.getElementById('as-name').value,
-                role: document.getElementById('as-role').value,
-                specialty: document.getElementById('as-specialty').value,
-                photoName: document.getElementById('as-photo').files[0]?.name || '',
-                bio: document.getElementById('as-bio').value
-            });
-            setStore('shafii_scholars', list);
-            e.target.reset();
-            renderAdminLists();
+            const photoUrl = sanitizeUrl(document.getElementById('as-photo-url').value);
+            createDoc(e.target, 'scholars', () => ({
+                name: document.getElementById('as-name').value.trim(),
+                role: document.getElementById('as-role').value.trim(),
+                specialty: document.getElementById('as-specialty').value.trim(),
+                photoUrl,
+                bio: document.getElementById('as-bio').value.trim()
+            }));
         });
 
         document.getElementById('admin-enroll-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const list = getStore('shafii_enrollments');
-            list.unshift({
-                name: document.getElementById('ae-name').value,
-                email: document.getElementById('ae-email').value,
-                course: document.getElementById('ae-course').value
-            });
-            setStore('shafii_enrollments', list);
-            e.target.reset();
-            renderAdminLists();
+            createDoc(e.target, 'enrollments', () => ({
+                name: document.getElementById('ae-name').value.trim(),
+                email: document.getElementById('ae-email').value.trim(),
+                course: document.getElementById('ae-course').value.trim(),
+                level: document.getElementById('ae-level').value.trim(),
+                status: 'new'
+            }));
         });
 
         document.getElementById('admin-donate-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const list = getStore('shafii_donations');
-            list.unshift({
-                name: document.getElementById('ad-name').value,
-                amount: document.getElementById('ad-amount').value,
-                type: document.getElementById('ad-type').value
-            });
-            setStore('shafii_donations', list);
-            e.target.reset();
-            renderAdminLists();
+            const amount = Number(document.getElementById('ad-amount').value);
+            if (!Number.isFinite(amount) || amount < 1) {
+                showToast('Enter a valid amount ($1 or more).', true);
+                return;
+            }
+            createDoc(e.target, 'donations', () => ({
+                name: document.getElementById('ad-name').value.trim() || 'Anonymous',
+                amount,
+                type: document.getElementById('ad-type').value,
+                frequency: 'once'
+            }));
         });
 
-        document.getElementById('admin-settings-form').addEventListener('submit', (e) => {
+        document.getElementById('admin-settings-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const newPass = document.getElementById('set-pass').value;
-            if (newPass) localStorage.setItem('shafii_admin_pass', newPass);
-            document.getElementById('settings-saved-msg').style.display = 'block';
+            const fb = window.shafiiFirebase;
+            const msg = document.getElementById('settings-saved-msg');
+            msg.style.display = 'none';
+            try {
+                await fb.setDoc(fb.doc(fb.db, 'settings', 'site'), {
+                    schoolName: document.getElementById('set-name').value.trim(),
+                    contactEmail: document.getElementById('set-email').value.trim(),
+                    admissionsEmail: document.getElementById('set-admissions-email').value.trim(),
+                    whatsapp: document.getElementById('set-whatsapp').value.trim(),
+                    updatedAt: fb.serverTimestamp()
+                }, { merge: true });
+                msg.style.display = 'block';
+                showToast('Site settings saved.');
+            } catch (err) {
+                showToast('Settings failed: ' + err.message, true);
+            }
         });
 
-        renderAdminLists();
+        function initAuth() {
+            const fb = window.shafiiFirebase;
+            if (!fb || !fb.auth) {
+                setTimeout(initAuth, 50);
+                return;
+            }
+            fb.onAuthStateChanged(fb.auth, async (user) => {
+                currentUser = user;
+                if (user) {
+                    showDashboard(user);
+                    await loadAllFromFirestore();
+                } else {
+                    showLogin();
+                }
+            });
+
+            document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (Date.now() < lockUntil) {
+                    const secs = Math.ceil((lockUntil - Date.now()) / 1000);
+                    loginError.textContent = `Too many failed attempts. Try again in ${secs}s.`;
+                    loginError.style.display = 'block';
+                    return;
+                }
+                const email = document.getElementById('login-user').value.trim();
+                const pass = document.getElementById('login-pass').value;
+                loginError.style.display = 'none';
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Signing in...';
+                try {
+                    await fb.signInWithEmailAndPassword(fb.auth, email, pass);
+                    failedAttempts = 0;
+                } catch {
+                    failedAttempts += 1;
+                    if (failedAttempts >= 5) {
+                        lockUntil = Date.now() + 30000;
+                        loginError.textContent = 'Too many failed attempts. Locked for 30s.';
+                    } else {
+                        loginError.textContent = 'Invalid email or password.';
+                    }
+                    loginError.style.display = 'block';
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Sign In';
+                }
+            });
+
+            document.getElementById('forgot-pass-btn').addEventListener('click', async () => {
+                const email = document.getElementById('login-user').value.trim();
+                if (!email) {
+                    loginError.textContent = 'Enter your admin email above first.';
+                    loginError.style.display = 'block';
+                    return;
+                }
+                try {
+                    await fb.sendPasswordResetEmail(fb.auth, email);
+                    loginError.style.display = 'none';
+                    showToast('Password reset email sent if account exists.');
+                } catch (err) {
+                    loginError.textContent = 'Could not send reset email: ' + err.message;
+                    loginError.style.display = 'block';
+                }
+            });
+
+            document.getElementById('send-reset-btn').addEventListener('click', async () => {
+                if (!currentUser?.email) return;
+                try {
+                    await fb.sendPasswordResetEmail(fb.auth, currentUser.email);
+                    showToast('Password reset link sent to ' + currentUser.email);
+                } catch (err) {
+                    showToast('Failed to send reset email: ' + err.message, true);
+                }
+            });
+
+            document.getElementById('admin-refresh-btn').addEventListener('click', async () => {
+                await loadAllFromFirestore();
+                showToast('Synced with Cloud Firestore.');
+            });
+
+            document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+                await fb.signOut(fb.auth);
+            });
+        }
+        initAuth();
     </script>
 </body>
 </html>
