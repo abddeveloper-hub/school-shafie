@@ -7,6 +7,9 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Shafi'i School | Seek Knowledge, Spirituality</title>
     <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/favicon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0F5132">
     <meta name="description" content="The Shafi'i School offers authentic online Islamic studies rooted in the Shafi'i madhab. Learn from certified scholars and deepen your understanding of Islamic jurisprudence.">
     <!-- Modern Font: Outfit + Amiri for Arabic feel -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -105,7 +108,20 @@
                 <div class="prayer-time-item"><span class="p-name">Maghrib</span><span class="p-time" id="pt-maghrib">--:--</span></div>
                 <div class="prayer-time-item"><span class="p-name">Isha</span><span class="p-time" id="pt-isha">--:--</span></div>
             </div>
-            <div class="prayer-date" id="prayer-date"></div>
+            <div class="prayer-meta-right">
+                <select id="prayer-city-select" class="prayer-city-select" aria-label="Select city for prayer times">
+                    <option value="auto">Auto (My Location)</option>
+                    <option value="Mecca,Saudi Arabia">Mecca</option>
+                    <option value="Medina,Saudi Arabia">Medina</option>
+                    <option value="Kozhikode,India">Kozhikode (Kerala)</option>
+                    <option value="Kuala Lumpur,Malaysia">Kuala Lumpur</option>
+                    <option value="Jakarta,Indonesia">Jakarta</option>
+                    <option value="Dubai,United Arab Emirates">Dubai</option>
+                    <option value="London,United Kingdom">London</option>
+                    <option value="New York,United States">New York</option>
+                </select>
+                <div class="prayer-date" id="prayer-date"></div>
+            </div>
         </div>
     </section>
 

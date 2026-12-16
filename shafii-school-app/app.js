@@ -125,26 +125,41 @@ document.addEventListener('DOMContentLoaded', () => {
     counters.forEach(c => counterObserver.observe(c));
 
     // =========================================
-    // PRAYER TIMES WIDGET
+    // PRAYER TIMES WIDGET (HIJRI + CITY PICKER)
     // =========================================
+    const citySelect = document.getElementById('prayer-city-select');
+    const savedCity = localStorage.getItem('shafii_prayer_city');
+    if (citySelect && savedCity && Array.from(citySelect.options).some(o => o.value === savedCity)) {
+        citySelect.value = savedCity;
+    }
+
     async function loadPrayerTimes() {
         try {
-            const getCoords = () => new Promise((resolve) => {
-                if (navigator.geolocation) {
-                    navigator.geolocation.getCurrentPosition(
-                        pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-                        () => resolve({ lat: 21.3891, lng: 39.8579 }),
-                        { timeout: 5000 }
-                    );
-                } else {
-                    resolve({ lat: 21.3891, lng: 39.8579 });
-                }
-            });
-
-            const { lat, lng } = await getCoords();
             const today = new Date();
             const dateStr = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
-            const res = await fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lng}&method=4`);
+            const selectedCity = citySelect?.value || 'auto';
+            let url = '';
+
+            if (selectedCity !== 'auto') {
+                const [city, country] = selectedCity.split(',');
+                url = `https://api.aladhan.com/v1/timingsByCity/${dateStr}?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=4`;
+            } else {
+                const getCoords = () => new Promise((resolve) => {
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                            pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                            () => resolve({ lat: 21.3891, lng: 39.8579 }),
+                            { timeout: 5000 }
+                        );
+                    } else {
+                        resolve({ lat: 21.3891, lng: 39.8579 });
+                    }
+                });
+                const { lat, lng } = await getCoords();
+                url = `https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lng}&method=4`;
+            }
+
+            const res = await fetch(url);
             const data = await res.json();
 
             if (data.code === 200) {
@@ -154,8 +169,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('pt-asr').textContent = formatTime(t.Asr);
                 document.getElementById('pt-maghrib').textContent = formatTime(t.Maghrib);
                 document.getElementById('pt-isha').textContent = formatTime(t.Isha);
-                document.getElementById('prayer-date').textContent =
-                    today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                const hijri = data.data.date?.hijri;
+                const hijriText = hijri ? `${hijri.day} ${hijri.month?.en || ''} ${hijri.year} AH • ` : '';
+                const gregText = today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+                document.getElementById('prayer-date').textContent = `${hijriText}${gregText}`;
                 highlightNextPrayer(t);
             }
         } catch {
@@ -168,6 +185,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    citySelect?.addEventListener('change', () => {
+        try { localStorage.setItem('shafii_prayer_city', citySelect.value); } catch {}
+        loadPrayerTimes();
+    });
+
     function formatTime(time24) {
         const [h, m] = time24.split(':').map(Number);
         const ampm = h >= 12 ? 'PM' : 'AM';
@@ -178,6 +200,16 @@ document.addEventListener('DOMContentLoaded', () => {
     function highlightNextPrayer(timings) {
         const prayerNames = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
         const prayerIds = ['pt-fajr', 'pt-dhuhr', 'pt-asr', 'pt-maghrib', 'pt-isha'];
+        prayerIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.style.removeProperty('color');
+                el.style.fontWeight = '';
+                el.style.background = '';
+                el.style.borderRadius = '';
+                el.style.padding = '';
+            }
+        });
         const now = new Date();
         const currentMins = now.getHours() * 60 + now.getMinutes();
         let nextIdx = -1;
@@ -780,4 +812,8 @@ document.addEventListener('DOMContentLoaded', () => {
     renderEvents();
     renderScholars();
     syncFromFirestore();
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 });

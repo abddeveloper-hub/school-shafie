@@ -484,7 +484,10 @@
                     <!-- Questions Panel (Default) -->
                     <section class="admin-panel active" id="panel-questions">
                         <div class="card">
-                            <h2 class="card-title">Submitted Questions</h2>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:0.25rem;">
+                                <h2 class="card-title">Submitted Questions</h2>
+                                <button type="button" class="btn btn-ghost" data-export-csv="questions"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                            </div>
                             <p class="card-sub">Reply to a visitor's question and publish the answer directly to the public Questions &amp; Answers portal.</p>
                             <div class="list-stack" id="admin-questions-list"></div>
                         </div>
@@ -503,7 +506,10 @@
                                 <button type="submit" class="btn btn-primary" style="width:100%;">Save Enrollment</button>
                             </form>
                             <div class="card">
-                                <h2 class="card-title">Student Enrollments</h2>
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:0.25rem;">
+                                    <h2 class="card-title">Student Enrollments</h2>
+                                    <button type="button" class="btn btn-ghost" data-export-csv="enrollments"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                </div>
                                 <p class="card-sub">Track new student requests and mark them as contacted.</p>
                                 <div class="list-stack" id="admin-enrollments-list"></div>
                             </div>
@@ -524,7 +530,10 @@
                                 <button type="submit" class="btn btn-primary" style="width:100%;">Record Contribution</button>
                             </form>
                             <div class="card">
-                                <h2 class="card-title">Contribution Log</h2>
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:0.25rem;">
+                                    <h2 class="card-title">Contribution Log</h2>
+                                    <button type="button" class="btn btn-ghost" data-export-csv="donations"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                </div>
                                 <p class="card-sub">All pledges submitted from the site or added by admin.</p>
                                 <div class="list-stack" id="admin-donations-list"></div>
                             </div>
@@ -747,6 +756,33 @@
             return /^https?:\/\//i.test(trimmed) ? trimmed : '';
         }
 
+        function csvCell(val = '') {
+            let s = String(val ?? '').replace(/\r?\n/g, ' ');
+            if (/^[=+\-@]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+
+        function exportCollectionCsv(col) {
+            const rows = state[col] || [];
+            if (!rows.length) { showToast(`No ${col} to export yet.`, true); return; }
+            const schemas = {
+                questions: ['name', 'email', 'topic', 'question', 'status', 'publishedAnswer', 'publishedScholar'],
+                enrollments: ['name', 'email', 'phone', 'course', 'level', 'status', 'message'],
+                donations: ['name', 'email', 'amount', 'type', 'frequency']
+            };
+            const cols = schemas[col];
+            if (!cols) return;
+            const csv = [cols.join(','), ...rows.map(r => cols.map(k => csvCell(r[k])).join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `shafii-${col}-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${rows.length} ${col} to CSV.`);
+        }
+
         function closeMobileSidebar() {
             sidebar.classList.remove('open');
             backdrop.classList.remove('open');
@@ -912,6 +948,11 @@
         }
 
         document.addEventListener('click', async (e) => {
+            const exportBtn = e.target.closest('[data-export-csv]');
+            if (exportBtn) {
+                exportCollectionCsv(exportBtn.dataset.exportCsv);
+                return;
+            }
             const replyOpenBtn = e.target.closest('[data-reply-open]');
             const replyCancelBtn = e.target.closest('[data-reply-cancel]');
             if (replyOpenBtn) {
