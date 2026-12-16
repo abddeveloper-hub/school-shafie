@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
             form.reset();
         } catch (err) {
             console.error('Enrollment error:', err);
-            window.alert('Could not submit right now. Please try again or email admissions@shafiischool.com.');
+            window.alert(`Could not submit right now (${err.code || err.message || 'error'}). Please try again or email admissions@shafiischool.com.`);
         } finally {
             btn.innerHTML = 'Submit Enrollment Request <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i>';
             btn.disabled = false;
@@ -558,7 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.target.reset();
         } catch (err) {
             console.error('Question submit error:', err);
-            window.alert('Unable to send question right now. Please try again later.');
+            window.alert(`Unable to send question right now (${err.code || err.message || 'error'}). Please try again later.`);
         } finally {
             btn.disabled = false;
             btn.textContent = 'Submit Question';
