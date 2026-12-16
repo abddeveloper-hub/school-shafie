@@ -1147,7 +1147,7 @@
                     showToast('Status update failed: ' + err.message, true);
                 }
                 const schoolName = document.getElementById('set-name')?.value.trim() || "The Shafi'i School";
-                const letterText = `Assalamu Alaikum wa Rahmatullahi wa Barakatuh ${en.name},\n\nAlhamdulillah! We are pleased to inform you that your enrollment application for *${en.course}* at *${schoolName}* has been *ACCEPTED*.\n\n*Student:* ${en.name}\n*Program:* ${en.course}${en.level ? `\n*Level:* ${en.level}` : ''}\n\nOur admissions team will share your class schedule and onboarding link shortly. Welcome to our community of sacred knowledge!\n\nWassalam,\n${schoolName} Admissions`;
+                const letterText = `السلام عليكم ورحمة الله وبركاته\n\nDear ${en.name},\n\nAlhamdulillah! We are pleased to inform you that your enrollment application for *${en.course}* at *${schoolName}* has been *ACCEPTED*.\n\n*Student:* ${en.name}\n*Program:* ${en.course}${en.level ? `\n*Level:* ${en.level}` : ''}\n\nOur admissions team will share your class schedule and onboarding link shortly. Welcome to our community of sacred knowledge!\n\nوالسلام،\n${schoolName} Admissions`;
                 const digits = String(en.phone || '').replace(/\D/g, '');
                 if (digits.length >= 7) {
                     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(letterText)}`, '_blank', 'noopener');
