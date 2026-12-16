@@ -681,7 +681,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const whatsappEl = document.getElementById('contact-whatsapp');
         if (primaryEl && s.contactEmail) primaryEl.textContent = s.contactEmail;
         if (admissionsEl && s.admissionsEmail) admissionsEl.textContent = s.admissionsEmail;
-        if (whatsappEl && s.whatsapp) whatsappEl.textContent = s.whatsapp;
+        if (whatsappEl && s.whatsapp) {
+            whatsappEl.textContent = s.whatsapp;
+            const digits = s.whatsapp.replace(/\D/g, '');
+            if (whatsappEl.tagName === 'A' && digits) whatsappEl.href = `https://wa.me/${digits}`;
+        }
     }
 
     async function syncFromFirestore(retries = 10) {
