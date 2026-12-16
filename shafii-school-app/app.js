@@ -784,6 +784,8 @@ document.addEventListener('DOMContentLoaded', () => {
             whatsappEl.textContent = s.whatsapp;
             const digits = s.whatsapp.replace(/\D/g, '');
             if (whatsappEl.tagName === 'A' && digits) whatsappEl.href = `https://wa.me/${digits}`;
+            const floatWa = document.getElementById('floating-whatsapp-btn');
+            if (floatWa && digits) floatWa.href = `https://wa.me/${digits}?text=${encodeURIComponent("Assalamu Alaikum, I would like to inquire about enrolling at The Shafi'i School.")}`;
         }
         ['facebook', 'instagram', 'youtube', 'telegram', 'twitter'].forEach(net => {
             const url = sanitizeUrl(s[net] || '');

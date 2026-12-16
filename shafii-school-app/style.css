@@ -2074,3 +2074,37 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .share-btn.wa:hover {
     background: #D1FAE5;
 }
+.floating-wa-btn {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    z-index: 950;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #16A34A;
+    color: #FFFFFF;
+    padding: 0.7rem 1.05rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 10px 25px rgba(22, 163, 74, 0.35);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+.floating-wa-btn i {
+    font-size: 1.25rem;
+}
+.floating-wa-btn:hover {
+    background: #15803D;
+    transform: translateY(-2px);
+}
+@media (max-width: 520px) {
+    .floating-wa-btn {
+        bottom: 1rem;
+        left: 1rem;
+        padding: 0.75rem;
+    }
+    .floating-wa-btn span {
+        display: none;
+    }
+}
