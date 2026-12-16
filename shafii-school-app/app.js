@@ -646,9 +646,44 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') {
             searchModal?.classList.remove('open');
             articleModal?.classList.remove('open');
+            document.getElementById('legal-modal')?.classList.remove('open');
             if (mobileMenu?.classList.contains('open')) closeMobileMenu();
         }
     });
+
+    // --- Privacy & Terms Modal ---
+    const legalModal = document.getElementById('legal-modal');
+    const legalTitle = document.getElementById('legal-modal-title');
+    const legalBody = document.getElementById('legal-modal-body');
+    const LEGAL_DOCS = {
+        privacy: {
+            title: 'Privacy Policy',
+            paragraphs: [
+                "The Shafi'i School respects your privacy. Information submitted through our enrollment, question, or contribution forms (such as your name, email address, and WhatsApp number) is used solely by our admissions and scholarly team to respond to your request.",
+                'We do not sell, rent, or share student personal data with third-party marketers. All submissions are transmitted over HTTPS and stored securely in Google Cloud Firestore.',
+                'To request removal or update of your submitted information, please contact info@shafiischool.com.'
+            ]
+        },
+        terms: {
+            title: 'Terms of Use',
+            paragraphs: [
+                "All courses, scholarly answers, audio lectures, and articles published on The Shafi'i School are provided for educational and spiritual benefit.",
+                'Scholarly Q&A responses reflect general guidance according to the Shafi\'i school of jurisprudence; complex personal or legal matters should be discussed directly with a qualified scholar.',
+                'By submitting a question or enrollment request, you agree to provide accurate contact information and maintain respectful conduct.'
+            ]
+        }
+    };
+    function openLegal(type) {
+        const doc = LEGAL_DOCS[type];
+        if (!doc || !legalModal) return;
+        legalTitle.textContent = doc.title;
+        legalBody.innerHTML = doc.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+        legalModal.classList.add('open');
+    }
+    document.getElementById('open-privacy-btn')?.addEventListener('click', (e) => { e.preventDefault(); openLegal('privacy'); });
+    document.getElementById('open-terms-btn')?.addEventListener('click', (e) => { e.preventDefault(); openLegal('terms'); });
+    document.getElementById('close-legal-btn')?.addEventListener('click', () => legalModal?.classList.remove('open'));
+    legalModal?.addEventListener('click', (e) => { if (e.target === legalModal) legalModal.classList.remove('open'); });
 
     globalInput?.addEventListener('input', () => {
         const q = globalInput.value.trim().toLowerCase();
@@ -686,6 +721,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const digits = s.whatsapp.replace(/\D/g, '');
             if (whatsappEl.tagName === 'A' && digits) whatsappEl.href = `https://wa.me/${digits}`;
         }
+        ['facebook', 'instagram', 'youtube', 'telegram', 'twitter'].forEach(net => {
+            const url = sanitizeUrl(s[net] || '');
+            document.querySelectorAll(`[data-social="${net}"]`).forEach(el => {
+                if (url) {
+                    el.href = url;
+                    el.target = '_blank';
+                    el.rel = 'noopener noreferrer';
+                    el.style.display = 'inline-flex';
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        });
     }
 
     async function syncFromFirestore(retries = 10) {

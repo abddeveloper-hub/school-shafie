@@ -684,6 +684,11 @@
                                 <div class="field"><label for="set-email">Public Contact Email</label><input type="email" id="set-email" value="info@shafiischool.com" maxlength="160" required></div>
                                 <div class="field"><label for="set-admissions-email">Admissions Email</label><input type="email" id="set-admissions-email" value="admissions@shafiischool.com" maxlength="160"></div>
                                 <div class="field"><label for="set-whatsapp">WhatsApp Number</label><input type="text" id="set-whatsapp" value="+91 96066 60819" maxlength="40"></div>
+                                <div class="field"><label for="set-youtube">YouTube URL (optional)</label><input type="url" id="set-youtube" placeholder="https://youtube.com/@..."></div>
+                                <div class="field"><label for="set-instagram">Instagram URL (optional)</label><input type="url" id="set-instagram" placeholder="https://instagram.com/..."></div>
+                                <div class="field"><label for="set-telegram">Telegram URL (optional)</label><input type="url" id="set-telegram" placeholder="https://t.me/..."></div>
+                                <div class="field"><label for="set-facebook">Facebook URL (optional)</label><input type="url" id="set-facebook" placeholder="https://facebook.com/..."></div>
+                                <div class="field"><label for="set-twitter">X / Twitter URL (optional)</label><input type="url" id="set-twitter" placeholder="https://x.com/..."></div>
                                 <button type="submit" class="btn btn-primary">Save Settings</button>
                                 <p id="settings-saved-msg" style="color:var(--emerald); font-size:0.86rem; display:none; margin-top:0.75rem;">Settings saved to Cloud Firestore!</p>
                             </form>
@@ -807,6 +812,11 @@
                     if (s.contactEmail) document.getElementById('set-email').value = s.contactEmail;
                     if (s.admissionsEmail) document.getElementById('set-admissions-email').value = s.admissionsEmail;
                     if (s.whatsapp) document.getElementById('set-whatsapp').value = s.whatsapp;
+                    if (s.youtube) document.getElementById('set-youtube').value = s.youtube;
+                    if (s.instagram) document.getElementById('set-instagram').value = s.instagram;
+                    if (s.telegram) document.getElementById('set-telegram').value = s.telegram;
+                    if (s.facebook) document.getElementById('set-facebook').value = s.facebook;
+                    if (s.twitter) document.getElementById('set-twitter').value = s.twitter;
                 }
             } catch (err) {
                 console.warn('Could not read settings:', err.message);
@@ -888,8 +898,11 @@
 
             document.getElementById('admin-enrollments-list').innerHTML = state.enrollments.length
                 ? state.enrollments.map(en => {
-                    const done = en.status === 'contacted';
-                    return `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(en.name)} <span class="pill ${done ? 'done' : 'pending'}">${done ? 'Contacted' : 'New'}</span></h4><p>${escapeHtml(en.email)}${en.phone ? ' &bull; ' + escapeHtml(en.phone) : ''} &bull; ${escapeHtml(en.course)}${en.level ? ' (' + escapeHtml(en.level) + ')' : ''}</p>${en.message ? `<p style="margin-top:0.25rem;">"${escapeHtml(en.message)}"</p>` : ''}</div><div class="item-actions"><button class="btn btn-emerald-soft" data-toggle="enrollments" data-id="${escapeHtml(en.id)}" data-status="${done ? 'new' : 'contacted'}">${done ? 'Mark New' : 'Mark Contacted'}</button><button class="btn btn-danger-soft" data-del="enrollments" data-id="${escapeHtml(en.id)}">Remove</button></div></div></div>`;
+                    const accepted = en.status === 'accepted';
+                    const contacted = en.status === 'contacted';
+                    const badgeClass = (accepted || contacted) ? 'done' : 'pending';
+                    const badgeText = accepted ? 'Accepted' : (contacted ? 'Contacted' : 'New');
+                    return `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(en.name)} <span class="pill ${badgeClass}">${badgeText}</span></h4><p>${escapeHtml(en.email)}${en.phone ? ' &bull; ' + escapeHtml(en.phone) : ''} &bull; ${escapeHtml(en.course)}${en.level ? ' (' + escapeHtml(en.level) + ')' : ''}</p>${en.message ? `<p style="margin-top:0.25rem;">"${escapeHtml(en.message)}"</p>` : ''}</div><div class="item-actions"><button class="btn btn-emerald-soft" data-accept-wa="${escapeHtml(en.id)}"><i class="fa-brands fa-whatsapp"></i> Accept &amp; WhatsApp</button><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-print-letter="${escapeHtml(en.id)}"><i class="fa-solid fa-print"></i> Letter</button><button class="btn btn-danger-soft" data-del="enrollments" data-id="${escapeHtml(en.id)}">Remove</button></div></div></div>`;
                 }).join('')
                 : '<div class="empty-msg">No student enrollments recorded yet.</div>';
 
@@ -909,6 +922,47 @@
             if (replyCancelBtn) {
                 const formEl = document.querySelector(`[data-reply-form="${CSS.escape(replyCancelBtn.dataset.replyCancel)}"]`);
                 if (formEl) formEl.style.display = 'none';
+                return;
+            }
+
+            const acceptWaBtn = e.target.closest('[data-accept-wa]');
+            const printLetterBtn = e.target.closest('[data-print-letter]');
+            if (acceptWaBtn) {
+                const id = acceptWaBtn.dataset.acceptWa;
+                const en = state.enrollments.find(item => item.id === id);
+                const fb = window.shafiiFirebase;
+                if (!en || !fb?.db) return;
+                acceptWaBtn.disabled = true;
+                try {
+                    await fb.updateDoc(fb.doc(fb.db, 'enrollments', id), { status: 'accepted' });
+                    en.status = 'accepted';
+                    renderAdminLists();
+                } catch (err) {
+                    showToast('Status update failed: ' + err.message, true);
+                }
+                const schoolName = document.getElementById('set-name')?.value.trim() || "The Shafi'i School";
+                const letterText = `Assalamu Alaikum wa Rahmatullahi wa Barakatuh ${en.name},\n\nAlhamdulillah! We are pleased to inform you that your enrollment application for *${en.course}* at *${schoolName}* has been *ACCEPTED*.\n\n*Student:* ${en.name}\n*Program:* ${en.course}${en.level ? `\n*Level:* ${en.level}` : ''}\n\nOur admissions team will share your class schedule and onboarding link shortly. Welcome to our community of sacred knowledge!\n\nWassalam,\n${schoolName} Admissions`;
+                const digits = String(en.phone || '').replace(/\D/g, '');
+                if (digits.length >= 7) {
+                    window.open(`https://wa.me/${digits}?text=${encodeURIComponent(letterText)}`, '_blank', 'noopener');
+                    showToast('Marked Accepted & opened WhatsApp!');
+                } else {
+                    try { await navigator.clipboard.writeText(letterText); } catch {}
+                    showToast('Marked Accepted! No phone number on file — acceptance letter copied to clipboard.');
+                }
+                return;
+            }
+            if (printLetterBtn) {
+                const id = printLetterBtn.dataset.printLetter;
+                const en = state.enrollments.find(item => item.id === id);
+                if (!en) return;
+                const schoolName = document.getElementById('set-name')?.value.trim() || "The Shafi'i School";
+                const contactEmail = document.getElementById('set-email')?.value.trim() || 'admissions@shafiischool.com';
+                const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                const win = window.open('', '_blank', 'width=760,height=900');
+                if (!win) { showToast('Allow popups to print the acceptance letter.', true); return; }
+                win.document.write(`<!DOCTYPE html><html><head><title>Acceptance Letter - ${escapeHtml(en.name)}</title><style>body{font-family:Georgia,serif;padding:48px;color:#1E293B;line-height:1.7;max-width:700px;margin:auto;} .hdr{text-align:center;border-bottom:2px solid #0F5132;padding-bottom:18px;margin-bottom:28px;} .hdr img{height:64px;} h1{color:#0F5132;font-size:24px;margin:12px 0 4px;} .meta{color:#475569;font-size:14px;} .box{background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #B48A2C;padding:16px 20px;margin:20px 0;border-radius:6px;} .sig{margin-top:40px;border-top:1px solid #CBD5E1;padding-top:14px;font-size:14px;color:#475569;} @media print{button{display:none;}}</style></head><body><div class="hdr"><img src="${location.origin}/assets/logo.png" alt="${escapeHtml(schoolName)}"><h1>Official Letter of Acceptance</h1><div class="meta">${escapeHtml(today)}</div></div><p>Assalamu Alaikum wa Rahmatullahi wa Barakatuh <strong>${escapeHtml(en.name)}</strong>,</p><p>Alhamdulillah, we are delighted to inform you that your application to <strong>${escapeHtml(schoolName)}</strong> has been <strong>accepted</strong>.</p><div class="box"><div><strong>Student Name:</strong> ${escapeHtml(en.name)}</div><div><strong>Email:</strong> ${escapeHtml(en.email)}</div><div><strong>Enrolled Program:</strong> ${escapeHtml(en.course)}</div>${en.level ? `<div><strong>Knowledge Level:</strong> ${escapeHtml(en.level)}</div>` : ''}</div><p>Our academic team will reach out shortly with your class schedule, learning portal access, and orientation details. We pray that Allah grants you beneficial knowledge, sincerity, and steadfastness.</p><div class="sig"><strong>Admissions Office</strong><br>${escapeHtml(schoolName)}<br>${escapeHtml(contactEmail)}</div><p style="margin-top:28px;text-align:center;"><button onclick="window.print()" style="padding:10px 22px;background:#0F5132;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;">Print / Save as PDF</button></p></body></html>`);
+                win.document.close();
                 return;
             }
 
@@ -1126,6 +1180,11 @@
                     contactEmail: document.getElementById('set-email').value.trim(),
                     admissionsEmail: document.getElementById('set-admissions-email').value.trim(),
                     whatsapp: document.getElementById('set-whatsapp').value.trim(),
+                    youtube: sanitizeUrl(document.getElementById('set-youtube').value),
+                    instagram: sanitizeUrl(document.getElementById('set-instagram').value),
+                    telegram: sanitizeUrl(document.getElementById('set-telegram').value),
+                    facebook: sanitizeUrl(document.getElementById('set-facebook').value),
+                    twitter: sanitizeUrl(document.getElementById('set-twitter').value),
                     updatedAt: fb.serverTimestamp()
                 }, { merge: true });
                 msg.style.display = 'block';

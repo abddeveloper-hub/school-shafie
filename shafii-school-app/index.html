@@ -269,12 +269,13 @@
             <div class="contact-card reveal">
                 <i class="fa-solid fa-comments"></i>
                 <h4>Social Media</h4>
-                <div class="social-links">
-                    <a href="#" class="social-link" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="#" class="social-link" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" class="social-link" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                    <a href="#" class="social-link" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
-                    <a href="#" class="social-link" aria-label="X/Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                <div class="social-links" data-social-group>
+                    <a href="#" class="social-link" data-social="facebook" aria-label="Facebook" style="display:none;"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-link" data-social="instagram" aria-label="Instagram" style="display:none;"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-link" data-social="youtube" aria-label="YouTube" style="display:none;"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" class="social-link" data-social="telegram" aria-label="Telegram" style="display:none;"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="#" class="social-link" data-social="twitter" aria-label="X/Twitter" style="display:none;"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="https://wa.me/919606660819" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
                 </div>
             </div>
         </div>
@@ -458,12 +459,13 @@
                     <img src="assets/logo.png" alt="The Shafi'i School" class="brand-logo-footer">
                 </div>
                 <p class="footer-tagline">Seek Knowledge. Deepen Faith. Build Community.</p>
-                <div class="footer-social">
-                    <a href="#" class="social-link" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="#" class="social-link" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" class="social-link" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                    <a href="#" class="social-link" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
-                    <a href="#" class="social-link" aria-label="X/Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                <div class="footer-social" data-social-group>
+                    <a href="#" class="social-link" data-social="facebook" aria-label="Facebook" style="display:none;"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-link" data-social="instagram" aria-label="Instagram" style="display:none;"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-link" data-social="youtube" aria-label="YouTube" style="display:none;"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" class="social-link" data-social="telegram" aria-label="Telegram" style="display:none;"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="#" class="social-link" data-social="twitter" aria-label="X/Twitter" style="display:none;"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="https://wa.me/919606660819" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
                 </div>
             </div>
             <div class="footer-links-col">
@@ -498,7 +500,7 @@
             </div>
             <div class="footer-copy">
                 &copy; <span id="footer-year"></span> The Shafi'i School. All rights reserved. &nbsp;|&nbsp;
-                <a href="#">Privacy Policy</a> &nbsp;|&nbsp; <a href="#">Terms of Use</a> &nbsp;|&nbsp;
+                <a href="#privacy" id="open-privacy-btn">Privacy Policy</a> &nbsp;|&nbsp; <a href="#terms" id="open-terms-btn">Terms of Use</a> &nbsp;|&nbsp;
                 <a href="admin.html">Admin Portal</a>
             </div>
         </div>
@@ -528,6 +530,17 @@
             <h2 id="modal-article-title"></h2>
             <p class="modal-article-meta" id="modal-article-meta"></p>
             <div class="modal-article-body" id="modal-article-body"></div>
+        </div>
+    </div>
+
+    <!-- Legal Info Modal -->
+    <div class="modal-overlay" id="legal-modal">
+        <div class="modal-box article-modal-box">
+            <div class="modal-header">
+                <h3 id="legal-modal-title">Policy</h3>
+                <button class="modal-close" id="close-legal-btn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-article-body" id="legal-modal-body"></div>
         </div>
     </div>
 
