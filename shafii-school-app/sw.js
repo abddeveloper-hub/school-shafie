@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shafii-school-v1';
+const CACHE_NAME = 'shafii-school-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
