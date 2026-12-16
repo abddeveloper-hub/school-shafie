@@ -476,6 +476,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="answer-body">
                     <p>${escapeHtml(a.answer)}</p>
                     <div class="answer-scholar">${escapeHtml(a.scholar)} &bull; ${escapeHtml(a.topic)}</div>
+                    <div class="share-row">
+                        <a class="share-btn wa" href="https://wa.me/?text=${encodeURIComponent(`*${a.question}*\n\n${a.answer}\n\n— ${a.scholar} (The Shafi'i School)\n${location.origin}/#answers`)}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Share on WhatsApp</a>
+                        <button type="button" class="share-btn" data-copy-answer="${idx}"><i class="fa-regular fa-copy"></i> Copy Answer</button>
+                    </div>
                 </div>
             </div>
         `).join('') : '<p class="empty-state">No scholarly answers published yet.</p>';
@@ -484,6 +488,19 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => {
                 const isOpen = btn.parentElement.classList.toggle('open');
                 btn.setAttribute('aria-expanded', String(isOpen));
+            });
+        });
+
+        answersList.querySelectorAll('[data-copy-answer]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const a = filtered[Number(btn.dataset.copyAnswer)];
+                if (!a) return;
+                const text = `${a.question}\n\n${a.answer}\n\n— ${a.scholar} (The Shafi'i School)\n${location.origin}/#answers`;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                    setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Answer'; }, 2000);
+                } catch {}
             });
         });
     }
@@ -596,6 +613,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('modal-article-title').textContent = art.title;
                 document.getElementById('modal-article-meta').textContent = `${art.author} • ${art.readTime || '4 min read'}`;
                 document.getElementById('modal-article-body').innerHTML = (art.body || [art.excerpt]).map(p => `<p>${escapeHtml(p)}</p>`).join('');
+                const shareRow = document.getElementById('modal-article-share');
+                if (shareRow) {
+                    const shareText = `*${art.title}* by ${art.author}\n\n${art.excerpt}\n\nRead more at The Shafi'i School:\n${location.origin}/#articles`;
+                    shareRow.innerHTML = `
+                        <a class="share-btn wa" href="https://wa.me/?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Share on WhatsApp</a>
+                        <button type="button" class="share-btn" id="copy-article-link-btn"><i class="fa-regular fa-copy"></i> Copy Article</button>
+                    `;
+                    document.getElementById('copy-article-link-btn')?.addEventListener('click', async (ev) => {
+                        try {
+                            await navigator.clipboard.writeText(shareText);
+                            ev.currentTarget.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                            setTimeout(() => { ev.currentTarget.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Article'; }, 2000);
+                        } catch {}
+                    });
+                }
                 articleModal.classList.add('open');
             });
         });

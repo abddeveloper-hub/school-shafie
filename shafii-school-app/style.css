@@ -2038,3 +2038,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     outline: 2px solid var(--green-primary);
     outline-offset: 1px;
 }
+.share-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.85rem;
+}
+.share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.38rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: var(--text-dark);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.share-btn:hover {
+    border-color: var(--green-primary);
+    color: var(--green-primary);
+    background: #ECFDF5;
+}
+.share-btn.wa {
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+    color: #0F5132;
+}
+.share-btn.wa:hover {
+    background: #D1FAE5;
+}
