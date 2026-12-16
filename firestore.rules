@@ -17,10 +17,10 @@ service cloud.firestore {
     // Publicly readable school content; only authenticated verified admins can write
     match /{collectionName}/{docId} {
       allow read: if collectionName in [
-        'courses', 'answers', 'podcasts', 'articles', 'events', 'scholars', 'settings'
+        'courses', 'answers', 'podcasts', 'articles', 'events', 'scholars', 'resources', 'settings'
       ];
       allow write: if isAdmin() && collectionName in [
-        'courses', 'answers', 'podcasts', 'articles', 'events', 'scholars', 'settings'
+        'courses', 'answers', 'podcasts', 'articles', 'events', 'scholars', 'resources', 'settings'
       ];
     }
 

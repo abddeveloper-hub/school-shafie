@@ -427,6 +427,10 @@
                     <span class="nav-left"><i class="fa-solid fa-chalkboard-user"></i> Scholars</span>
                     <span class="nav-badge" id="badge-scholars">0</span>
                 </button>
+                <button class="nav-item" data-tab="resources" data-title="PDF &amp; Study Library">
+                    <span class="nav-left"><i class="fa-solid fa-file-pdf"></i> PDF Library</span>
+                    <span class="nav-badge" id="badge-resources">0</span>
+                </button>
 
                 <div class="nav-group-label">Configuration</div>
                 <button class="nav-item" data-tab="settings" data-title="Site Settings">
@@ -683,6 +687,34 @@
                         </div>
                     </section>
 
+                    <!-- PDF Library Panel -->
+                    <section class="admin-panel" id="panel-resources">
+                        <div class="panel-grid">
+                            <form id="admin-resource-form" class="card">
+                                <h2 class="card-title">Publish PDF / Study Note</h2>
+                                <p class="card-sub">Share free texts, syllabi, and lecture notes with students.</p>
+                                <div class="field"><label for="res-title">Title</label><input type="text" id="res-title" placeholder="e.g. Matn Safinat al-Najah (English + Arabic)" maxlength="180" required></div>
+                                <div class="field"><label for="res-category">Category</label>
+                                    <select id="res-category">
+                                        <option value="Fiqh Texts">Fiqh Texts</option>
+                                        <option value="Quran &amp; Tajweed">Quran &amp; Tajweed</option>
+                                        <option value="Arabic Grammar">Arabic Grammar</option>
+                                        <option value="Lecture Notes">Lecture Notes</option>
+                                    </select>
+                                </div>
+                                <div class="field"><label for="res-author">Author / Scholar</label><input type="text" id="res-author" maxlength="120" required></div>
+                                <div class="field"><label for="res-url">PDF / Download URL (HTTPS)</label><input type="url" id="res-url" placeholder="https://.../notes.pdf" required></div>
+                                <div class="field"><label for="res-desc">Short Description</label><textarea id="res-desc" rows="2" maxlength="400"></textarea></div>
+                                <button type="submit" class="btn btn-primary" style="width:100%;">Publish Resource</button>
+                            </form>
+                            <div class="card">
+                                <h2 class="card-title">Published PDFs &amp; Notes</h2>
+                                <p class="card-sub">Available in the public Free Islamic Library section.</p>
+                                <div class="list-stack" id="admin-resources-list"></div>
+                            </div>
+                        </div>
+                    </section>
+
                     <!-- Site Settings Panel -->
                     <section class="admin-panel" id="panel-settings">
                         <div class="panel-grid">
@@ -735,7 +767,7 @@
 
         const state = {
             courses: [], answers: [], questions: [], podcasts: [],
-            articles: [], events: [], scholars: [], enrollments: [], donations: []
+            articles: [], events: [], scholars: [], resources: [], enrollments: [], donations: []
         };
 
         function showToast(msg, isError = false) {
@@ -832,7 +864,7 @@
         async function loadAllFromFirestore() {
             const fb = window.shafiiFirebase;
             if (!fb?.db || !currentUser) return;
-            const collections = ['courses', 'answers', 'questions', 'podcasts', 'articles', 'events', 'scholars', 'enrollments', 'donations'];
+            const collections = ['courses', 'answers', 'questions', 'podcasts', 'articles', 'events', 'scholars', 'resources', 'enrollments', 'donations'];
             await Promise.all(collections.map(async (col) => {
                 try {
                     state[col] = await fetchCollection(col);
@@ -869,6 +901,7 @@
                 articles: state.articles.length,
                 events: state.events.length,
                 scholars: state.scholars.length,
+                resources: state.resources.length,
                 enrollments: state.enrollments.length,
                 donations: state.donations.length
             };
@@ -931,6 +964,10 @@
             document.getElementById('admin-scholars-list').innerHTML = state.scholars.length
                 ? state.scholars.map(s => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(s.name)}</h4><p>${escapeHtml(s.role)} &bull; ${escapeHtml(s.specialty)}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="scholars" data-id="${escapeHtml(s.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No scholars added yet.</div>';
+
+            document.getElementById('admin-resources-list').innerHTML = state.resources.length
+                ? state.resources.map(r => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(r.title)}</h4><p>${escapeHtml(r.category)} &bull; ${escapeHtml(r.author)}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="resources" data-id="${escapeHtml(r.id)}">Delete</button></div></div></div>`).join('')
+                : '<div class="empty-msg">No PDFs or study notes published yet.</div>';
 
             document.getElementById('admin-enrollments-list').innerHTML = state.enrollments.length
                 ? state.enrollments.map(en => {
@@ -1181,6 +1218,22 @@
                 specialty: document.getElementById('as-specialty').value.trim(),
                 photoUrl,
                 bio: document.getElementById('as-bio').value.trim()
+            }));
+        });
+
+        document.getElementById('admin-resource-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fileUrl = sanitizeUrl(document.getElementById('res-url').value);
+            if (!fileUrl) {
+                showToast('Please enter a valid https:// PDF URL.', true);
+                return;
+            }
+            createDoc(e.target, 'resources', () => ({
+                title: document.getElementById('res-title').value.trim(),
+                category: document.getElementById('res-category').value,
+                author: document.getElementById('res-author').value.trim(),
+                fileUrl,
+                description: document.getElementById('res-desc').value.trim()
             }));
         });
 

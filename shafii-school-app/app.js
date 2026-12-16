@@ -349,6 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let articlesData = [];
     let eventsData = [];
     let scholarsData = [];
+    let resourcesData = [];
 
     const facultyGrid = document.getElementById('public-faculty-grid');
 
@@ -635,6 +636,37 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('close-article-btn')?.addEventListener('click', () => articleModal.classList.remove('open'));
     articleModal?.addEventListener('click', (e) => { if (e.target === articleModal) articleModal.classList.remove('open'); });
 
+    // --- Free Islamic PDF & Study Library ---
+    let activeResCat = 'all';
+    function renderResources() {
+        const grid = document.getElementById('resources-grid');
+        if (!grid) return;
+        const filtered = resourcesData.filter(r => activeResCat === 'all' || r.category === activeResCat);
+        grid.innerHTML = filtered.length ? filtered.map(r => {
+            const safeUrl = sanitizeUrl(r.fileUrl || '');
+            return `
+            <article class="resource-card">
+                <div>
+                    <span class="article-tag">${escapeHtml(r.category || 'Study Note')}</span>
+                    <h3>${escapeHtml(r.title)}</h3>
+                    ${r.description ? `<p>${escapeHtml(r.description)}</p>` : ''}
+                </div>
+                <div>
+                    <div class="resource-meta"><i class="fa-solid fa-user-pen"></i> ${escapeHtml(r.author)}</div>
+                    ${safeUrl ? `<a class="btn btn-gold" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="width:100%; text-align:center;"><i class="fa-solid fa-file-arrow-down"></i> Download PDF</a>` : ''}
+                </div>
+            </article>`;
+        }).join('') : '<p class="empty-state">Study notes and PDFs will be published here soon.</p>';
+    }
+    document.querySelectorAll('#resources-cat-tabs .filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('#resources-cat-tabs .filter-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeResCat = tab.dataset.cat;
+            renderResources();
+        });
+    });
+
     // --- Donate / Pledge ---
     document.querySelectorAll('#donate-freq-toggle .freq-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -759,7 +791,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ...coursesData.filter(c => (c.title || '').toLowerCase().includes(q) || (c.scholar || '').toLowerCase().includes(q)).map(c => ({ type: 'Course', title: c.title, href: '#catalog' })),
             ...answersData.filter(a => (a.question || '').toLowerCase().includes(q) || (a.answer || '').toLowerCase().includes(q)).map(a => ({ type: 'Answer', title: a.question, href: '#answers' })),
             ...podcastsData.filter(p => (p.title || '').toLowerCase().includes(q) || (p.show || '').toLowerCase().includes(q)).map(p => ({ type: 'Podcast', title: p.title, href: '#podcasts' })),
-            ...articlesData.filter(ar => (ar.title || '').toLowerCase().includes(q) || (ar.excerpt || '').toLowerCase().includes(q)).map(ar => ({ type: 'Article', title: ar.title, href: '#articles' }))
+            ...articlesData.filter(ar => (ar.title || '').toLowerCase().includes(q) || (ar.excerpt || '').toLowerCase().includes(q)).map(ar => ({ type: 'Article', title: ar.title, href: '#articles' })),
+            ...resourcesData.filter(r => (r.title || '').toLowerCase().includes(q) || (r.category || '').toLowerCase().includes(q)).map(r => ({ type: 'PDF Library', title: r.title, href: '#resources' }))
         ];
         globalResults.innerHTML = results.length ? results.map(r => `
             <a href="${r.href}" class="search-result-item">
@@ -809,13 +842,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         try {
-            const [cSnap, aSnap, pSnap, arSnap, evSnap, scSnap, siteSnap] = await Promise.all([
+            const [cSnap, aSnap, pSnap, arSnap, evSnap, scSnap, resSnap, siteSnap] = await Promise.all([
                 fb.getDocs(fb.collection(fb.db, 'courses')),
                 fb.getDocs(fb.collection(fb.db, 'answers')),
                 fb.getDocs(fb.collection(fb.db, 'podcasts')),
                 fb.getDocs(fb.collection(fb.db, 'articles')),
                 fb.getDocs(fb.collection(fb.db, 'events')),
                 fb.getDocs(fb.collection(fb.db, 'scholars')),
+                fb.getDocs(fb.collection(fb.db, 'resources')),
                 fb.getDoc(fb.doc(fb.db, 'settings', 'site'))
             ]);
             coursesData = cSnap.docs.map(d => d.data());
@@ -824,6 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
             articlesData = arSnap.docs.map(d => d.data());
             eventsData = evSnap.docs.map(d => d.data());
             scholarsData = scSnap.docs.map(d => d.data());
+            resourcesData = resSnap.docs.map(d => d.data());
             if (siteSnap.exists()) applySiteSettings(siteSnap.data());
 
             populateEnrollSelect();
@@ -833,6 +868,7 @@ document.addEventListener('DOMContentLoaded', () => {
             renderArticles();
             renderEvents();
             renderScholars();
+            renderResources();
         } catch (err) {
             console.warn('Firestore sync skipped:', err.message);
         }
@@ -845,6 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderArticles();
     renderEvents();
     renderScholars();
+    renderResources();
     syncFromFirestore();
 
     if ('serviceWorker' in navigator) {
