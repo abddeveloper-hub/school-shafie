@@ -322,6 +322,13 @@
         }
         .toast.error { background: #991B1B; }
         .sidebar-backdrop { display: none; }
+        .admin-toolbar { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+        .admin-search { flex: 1; min-width: 190px; padding: 0.52rem 0.85rem; border: 1px solid #D1D5DB; border-radius: 10px; background: #F9FAFB; font-size: 0.88rem; }
+        .admin-search:focus { outline: none; background: #fff; border-color: var(--emerald); }
+        .filter-pills { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+        .filter-pill { padding: 0.38rem 0.75rem; border-radius: 999px; border: 1px solid #D1D5DB; background: #fff; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .filter-pill.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+        .total-pill { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #A7F3D0; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.84rem; font-weight: 700; }
 
         @media (max-width: 1024px) {
             .panel-grid { grid-template-columns: 1fr; }
@@ -492,7 +499,15 @@
                                 <h2 class="card-title">Submitted Questions</h2>
                                 <button type="button" class="btn btn-ghost" data-export-csv="questions"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
                             </div>
-                            <p class="card-sub">Reply to a visitor's question and publish the answer directly to the public Questions &amp; Answers portal.</p>
+                            <p class="card-sub">Reply to a visitor's question and publish the answer directly to the public Questions &amp; Answers portal, or reply privately via email.</p>
+                            <div class="admin-toolbar">
+                                <input type="search" class="admin-search" id="search-questions" placeholder="Search questions, topics, or emails...">
+                                <div class="filter-pills" id="filter-questions">
+                                    <button type="button" class="filter-pill active" data-qfilter="all">All</button>
+                                    <button type="button" class="filter-pill" data-qfilter="pending">Pending</button>
+                                    <button type="button" class="filter-pill" data-qfilter="answered">Published</button>
+                                </div>
+                            </div>
                             <div class="list-stack" id="admin-questions-list"></div>
                         </div>
                     </section>
@@ -514,7 +529,15 @@
                                     <h2 class="card-title">Student Enrollments</h2>
                                     <button type="button" class="btn btn-ghost" data-export-csv="enrollments"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
                                 </div>
-                                <p class="card-sub">Track new student requests and mark them as contacted.</p>
+                                <p class="card-sub">Track new student requests, send WhatsApp acceptance letters, or print certificates.</p>
+                                <div class="admin-toolbar">
+                                    <input type="search" class="admin-search" id="search-enrollments" placeholder="Search students, emails, or courses...">
+                                    <div class="filter-pills" id="filter-enrollments">
+                                        <button type="button" class="filter-pill active" data-efilter="all">All</button>
+                                        <button type="button" class="filter-pill" data-efilter="new">New</button>
+                                        <button type="button" class="filter-pill" data-efilter="accepted">Accepted</button>
+                                    </div>
+                                </div>
                                 <div class="list-stack" id="admin-enrollments-list"></div>
                             </div>
                         </div>
@@ -536,7 +559,10 @@
                             <div class="card">
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:0.25rem;">
                                     <h2 class="card-title">Contribution Log</h2>
-                                    <button type="button" class="btn btn-ghost" data-export-csv="donations"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                        <span class="total-pill" id="donations-total-pill">Total: $0</span>
+                                        <button type="button" class="btn btn-ghost" data-export-csv="donations"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                    </div>
                                 </div>
                                 <p class="card-sub">All pledges submitted from the site or added by admin.</p>
                                 <div class="list-stack" id="admin-donations-list"></div>
@@ -769,6 +795,60 @@
             courses: [], answers: [], questions: [], podcasts: [],
             articles: [], events: [], scholars: [], resources: [], enrollments: [], donations: []
         };
+        const filters = { qStatus: 'all', qQuery: '', eStatus: 'all', eQuery: '' };
+        const editingId = {};
+        const editConfigs = {
+            courses: { formId: 'admin-course-form', btnText: 'Publish Course', fill: (c) => {
+                document.getElementById('ac-title').value = c.title || '';
+                document.getElementById('ac-track').value = c.track || 'fiqh';
+                document.getElementById('ac-format').value = c.format || 'On-Demand';
+                document.getElementById('ac-level').value = c.level || '';
+                document.getElementById('ac-scholar').value = c.scholar || '';
+                document.getElementById('ac-duration').value = c.duration || '';
+                document.getElementById('ac-syllabus-url').value = c.syllabusUrl || '';
+            }},
+            answers: { formId: 'admin-answer-form', btnText: 'Publish Answer', fill: (a) => {
+                document.getElementById('aa-topic').value = a.topic || 'Purification';
+                document.getElementById('aa-question').value = a.question || '';
+                document.getElementById('aa-answer').value = a.answer || '';
+                document.getElementById('aa-scholar').value = a.scholar || '';
+            }},
+            podcasts: { formId: 'admin-podcast-form', btnText: 'Publish Episode', fill: (p) => {
+                document.getElementById('ap-show').value = p.show || '';
+                document.getElementById('ap-title').value = p.title || '';
+                document.getElementById('ap-host').value = p.host || '';
+                document.getElementById('ap-duration').value = p.duration || '';
+                document.getElementById('ap-file').value = p.audioUrl || '';
+            }},
+            articles: { formId: 'admin-article-form', btnText: 'Publish Article', fill: (ar) => {
+                document.getElementById('ar-tag').value = ar.tag || '';
+                document.getElementById('ar-title').value = ar.title || '';
+                document.getElementById('ar-author').value = ar.author || '';
+                document.getElementById('ar-readtime').value = ar.readTime || '4 min read';
+                document.getElementById('ar-excerpt').value = ar.excerpt || '';
+                document.getElementById('ar-body').value = Array.isArray(ar.body) ? ar.body.join('\n\n') : (ar.excerpt || '');
+            }},
+            events: { formId: 'admin-event-form', btnText: 'Publish Event', fill: (ev) => {
+                document.getElementById('ae-title').value = ev.title || '';
+                document.getElementById('ae-date').value = ev.date || '';
+                document.getElementById('ae-location').value = ev.location || '';
+                document.getElementById('ae-description').value = ev.description || '';
+            }},
+            scholars: { formId: 'admin-scholar-form', btnText: 'Add Scholar', fill: (s) => {
+                document.getElementById('as-name').value = s.name || '';
+                document.getElementById('as-role').value = s.role || '';
+                document.getElementById('as-specialty').value = s.specialty || '';
+                document.getElementById('as-photo-url').value = s.photoUrl || '';
+                document.getElementById('as-bio').value = s.bio || '';
+            }},
+            resources: { formId: 'admin-resource-form', btnText: 'Publish Resource', fill: (r) => {
+                document.getElementById('res-title').value = r.title || '';
+                document.getElementById('res-category').value = r.category || 'Fiqh Texts';
+                document.getElementById('res-author').value = r.author || '';
+                document.getElementById('res-url').value = r.fileUrl || '';
+                document.getElementById('res-desc').value = r.description || '';
+            }}
+        };
 
         function showToast(msg, isError = false) {
             toastEl.textContent = msg;
@@ -915,16 +995,24 @@
             document.getElementById('stat-answers').textContent = counts.answers;
 
             document.getElementById('admin-courses-list').innerHTML = state.courses.length
-                ? state.courses.map(c => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(c.title)}</h4><p>${escapeHtml(c.trackLabel)} &bull; ${escapeHtml(c.format)} &bull; ${escapeHtml(c.scholar)}${c.syllabusUrl ? ' &bull; Syllabus linked' : ''}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="courses" data-id="${escapeHtml(c.id)}">Delete</button></div></div></div>`).join('')
+                ? state.courses.map(c => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(c.title)}</h4><p>${escapeHtml(c.trackLabel)} &bull; ${escapeHtml(c.format)} &bull; ${escapeHtml(c.scholar)}${c.syllabusUrl ? ' &bull; Syllabus linked' : ''}</p></div><div class="item-actions"><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-edit="courses" data-id="${escapeHtml(c.id)}">Edit</button><button class="btn btn-danger-soft" data-del="courses" data-id="${escapeHtml(c.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No courses published yet.</div>';
 
             document.getElementById('admin-answers-list').innerHTML = state.answers.length
-                ? state.answers.map(a => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(a.question)}</h4><p>${escapeHtml(a.topic)} &bull; ${escapeHtml(a.scholar)}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="answers" data-id="${escapeHtml(a.id)}">Delete</button></div></div></div>`).join('')
+                ? state.answers.map(a => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(a.question)}</h4><p>${escapeHtml(a.topic)} &bull; ${escapeHtml(a.scholar)}</p></div><div class="item-actions"><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-edit="answers" data-id="${escapeHtml(a.id)}">Edit</button><button class="btn btn-danger-soft" data-del="answers" data-id="${escapeHtml(a.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No public answers published yet.</div>';
 
-            document.getElementById('admin-questions-list').innerHTML = state.questions.length
-                ? state.questions.map(q => {
+            const filteredQuestions = state.questions.filter(q => {
+                const statusMatch = filters.qStatus === 'all' || (filters.qStatus === 'answered' ? q.status === 'answered' : q.status !== 'answered');
+                const qq = filters.qQuery;
+                const textMatch = !qq || [q.question, q.topic, q.name, q.email].some(v => String(v || '').toLowerCase().includes(qq));
+                return statusMatch && textMatch;
+            });
+
+            document.getElementById('admin-questions-list').innerHTML = filteredQuestions.length
+                ? filteredQuestions.map(q => {
                     const done = q.status === 'answered';
+                    const mailHref = `mailto:${encodeURIComponent(q.email || '')}?subject=${encodeURIComponent("Re: Your Question to The Shafi'i School")}&body=${encodeURIComponent(`Assalamu Alaikum ${q.name || ''},\n\nRegarding your question:\n"${q.question}"\n\n`)}`;
                     return `<div class="item-row">
                         <div class="item-top">
                             <div class="item-info">
@@ -934,6 +1022,7 @@
                             </div>
                             <div class="item-actions">
                                 <button class="btn btn-emerald-soft" data-reply-open="${escapeHtml(q.id)}">${done ? 'Reply Again' : 'Answer &amp; Publish'}</button>
+                                ${q.email ? `<a class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" href="${mailHref}"><i class="fa-regular fa-envelope"></i> Email</a>` : ''}
                                 <button class="btn btn-danger-soft" data-del="questions" data-id="${escapeHtml(q.id)}">Delete</button>
                             </div>
                         </div>
@@ -947,38 +1036,47 @@
                         </form>
                     </div>`;
                 }).join('')
-                : '<div class="empty-msg">No visitor questions submitted yet.</div>';
+                : '<div class="empty-msg">No matching visitor questions found.</div>';
 
             document.getElementById('admin-podcasts-list').innerHTML = state.podcasts.length
-                ? state.podcasts.map(p => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(p.title)}</h4><p>${escapeHtml(p.show)} &bull; ${escapeHtml(p.host)} &bull; ${escapeHtml(p.duration)}${p.audioUrl ? ' &bull; Audio linked' : ''}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="podcasts" data-id="${escapeHtml(p.id)}">Delete</button></div></div></div>`).join('')
+                ? state.podcasts.map(p => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(p.title)}</h4><p>${escapeHtml(p.show)} &bull; ${escapeHtml(p.host)} &bull; ${escapeHtml(p.duration)}${p.audioUrl ? ' &bull; Audio linked' : ''}</p></div><div class="item-actions"><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-edit="podcasts" data-id="${escapeHtml(p.id)}">Edit</button><button class="btn btn-danger-soft" data-del="podcasts" data-id="${escapeHtml(p.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No podcast episodes published yet.</div>';
 
             document.getElementById('admin-articles-list').innerHTML = state.articles.length
-                ? state.articles.map(ar => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(ar.title)}</h4><p>${escapeHtml(ar.tag)} &bull; ${escapeHtml(ar.author)} &bull; ${escapeHtml(ar.readTime || '4 min read')}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="articles" data-id="${escapeHtml(ar.id)}">Delete</button></div></div></div>`).join('')
+                ? state.articles.map(ar => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(ar.title)}</h4><p>${escapeHtml(ar.tag)} &bull; ${escapeHtml(ar.author)} &bull; ${escapeHtml(ar.readTime || '4 min read')}</p></div><div class="item-actions"><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-edit="articles" data-id="${escapeHtml(ar.id)}">Edit</button><button class="btn btn-danger-soft" data-del="articles" data-id="${escapeHtml(ar.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No articles published yet.</div>';
 
             document.getElementById('admin-events-list').innerHTML = state.events.length
-                ? state.events.map(ev => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(ev.title)}</h4><p>${escapeHtml(ev.date)} &bull; ${escapeHtml(ev.location)}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="events" data-id="${escapeHtml(ev.id)}">Delete</button></div></div></div>`).join('')
+                ? state.events.map(ev => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(ev.title)}</h4><p>${escapeHtml(ev.date)} &bull; ${escapeHtml(ev.location)}</p></div><div class="item-actions"><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-edit="events" data-id="${escapeHtml(ev.id)}">Edit</button><button class="btn btn-danger-soft" data-del="events" data-id="${escapeHtml(ev.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No upcoming events published yet.</div>';
 
             document.getElementById('admin-scholars-list').innerHTML = state.scholars.length
-                ? state.scholars.map(s => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(s.name)}</h4><p>${escapeHtml(s.role)} &bull; ${escapeHtml(s.specialty)}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="scholars" data-id="${escapeHtml(s.id)}">Delete</button></div></div></div>`).join('')
+                ? state.scholars.map(s => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(s.name)}</h4><p>${escapeHtml(s.role)} &bull; ${escapeHtml(s.specialty)}</p></div><div class="item-actions"><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-edit="scholars" data-id="${escapeHtml(s.id)}">Edit</button><button class="btn btn-danger-soft" data-del="scholars" data-id="${escapeHtml(s.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No scholars added yet.</div>';
 
             document.getElementById('admin-resources-list').innerHTML = state.resources.length
-                ? state.resources.map(r => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(r.title)}</h4><p>${escapeHtml(r.category)} &bull; ${escapeHtml(r.author)}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="resources" data-id="${escapeHtml(r.id)}">Delete</button></div></div></div>`).join('')
+                ? state.resources.map(r => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(r.title)}</h4><p>${escapeHtml(r.category)} &bull; ${escapeHtml(r.author)}</p></div><div class="item-actions"><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-edit="resources" data-id="${escapeHtml(r.id)}">Edit</button><button class="btn btn-danger-soft" data-del="resources" data-id="${escapeHtml(r.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No PDFs or study notes published yet.</div>';
 
-            document.getElementById('admin-enrollments-list').innerHTML = state.enrollments.length
-                ? state.enrollments.map(en => {
+            const filteredEnrollments = state.enrollments.filter(en => {
+                const statusMatch = filters.eStatus === 'all' || (filters.eStatus === 'accepted' ? en.status === 'accepted' : en.status !== 'accepted');
+                const eq = filters.eQuery;
+                const textMatch = !eq || [en.name, en.email, en.course, en.phone].some(v => String(v || '').toLowerCase().includes(eq));
+                return statusMatch && textMatch;
+            });
+
+            document.getElementById('admin-enrollments-list').innerHTML = filteredEnrollments.length
+                ? filteredEnrollments.map(en => {
                     const accepted = en.status === 'accepted';
                     const contacted = en.status === 'contacted';
                     const badgeClass = (accepted || contacted) ? 'done' : 'pending';
                     const badgeText = accepted ? 'Accepted' : (contacted ? 'Contacted' : 'New');
-                    return `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(en.name)} <span class="pill ${badgeClass}">${badgeText}</span></h4><p>${escapeHtml(en.email)}${en.phone ? ' &bull; ' + escapeHtml(en.phone) : ''} &bull; ${escapeHtml(en.course)}${en.level ? ' (' + escapeHtml(en.level) + ')' : ''}</p>${en.message ? `<p style="margin-top:0.25rem;">"${escapeHtml(en.message)}"</p>` : ''}</div><div class="item-actions"><button class="btn btn-emerald-soft" data-accept-wa="${escapeHtml(en.id)}"><i class="fa-brands fa-whatsapp"></i> Accept &amp; WhatsApp</button><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-print-letter="${escapeHtml(en.id)}"><i class="fa-solid fa-print"></i> Letter</button><button class="btn btn-danger-soft" data-del="enrollments" data-id="${escapeHtml(en.id)}">Remove</button></div></div></div>`;
+                    return `<div class="item-row"><div class="item-top"><div class="item-info"><h4>${escapeHtml(en.name)} <span class="pill ${badgeClass}">${badgeText}</span></h4><p>${escapeHtml(en.email)}${en.phone ? ' &bull; ' + escapeHtml(en.phone) : ''} &bull; ${escapeHtml(en.course)}${en.level ? ' (' + escapeHtml(en.level) + ')' : ''}</p>${en.message ? `<p style="margin-top:0.25rem;">"${escapeHtml(en.message)}"</p>` : ''}</div><div class="item-actions"><button class="btn btn-emerald-soft" data-accept-wa="${escapeHtml(en.id)}"><i class="fa-brands fa-whatsapp"></i> Accept &amp; WhatsApp</button><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-print-letter="${escapeHtml(en.id)}"><i class="fa-solid fa-print"></i> Letter</button><button class="btn btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.8rem;" data-print-cert="${escapeHtml(en.id)}"><i class="fa-solid fa-award"></i> Certificate</button><button class="btn btn-danger-soft" data-del="enrollments" data-id="${escapeHtml(en.id)}">Remove</button></div></div></div>`;
                 }).join('')
-                : '<div class="empty-msg">No student enrollments recorded yet.</div>';
+                : '<div class="empty-msg">No matching student enrollments found.</div>';
 
+            const totalDonations = state.donations.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+            document.getElementById('donations-total-pill').textContent = `Total: $${totalDonations.toLocaleString()}`;
             document.getElementById('admin-donations-list').innerHTML = state.donations.length
                 ? state.donations.map(d => `<div class="item-row"><div class="item-top"><div class="item-info"><h4>$${escapeHtml(d.amount)} — ${escapeHtml(d.type)}${d.frequency ? ' (' + escapeHtml(d.frequency) + ')' : ''}</h4><p>${escapeHtml(d.name || 'Anonymous')}${d.email ? ' &bull; ' + escapeHtml(d.email) : ''}</p></div><div class="item-actions"><button class="btn btn-danger-soft" data-del="donations" data-id="${escapeHtml(d.id)}">Delete</button></div></div></div>`).join('')
                 : '<div class="empty-msg">No contributions logged yet.</div>';
@@ -1005,6 +1103,36 @@
 
             const acceptWaBtn = e.target.closest('[data-accept-wa]');
             const printLetterBtn = e.target.closest('[data-print-letter]');
+            const printCertBtn = e.target.closest('[data-print-cert]');
+            const editBtn = e.target.closest('[data-edit]');
+            if (editBtn) {
+                const col = editBtn.dataset.edit;
+                const id = editBtn.dataset.id;
+                const cfg = editConfigs[col];
+                const item = (state[col] || []).find(x => x.id === id);
+                if (cfg && item) {
+                    editingId[col] = id;
+                    cfg.fill(item);
+                    const form = document.getElementById(cfg.formId);
+                    const btn = form?.querySelector('button[type="submit"]');
+                    if (btn) btn.textContent = 'Save Changes';
+                    form?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    showToast('Loaded into form — edit and click Save Changes.');
+                }
+                return;
+            }
+            if (printCertBtn) {
+                const id = printCertBtn.dataset.printCert;
+                const en = state.enrollments.find(item => item.id === id);
+                if (!en) return;
+                const schoolName = document.getElementById('set-name')?.value.trim() || "The Shafi'i School";
+                const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                const win = window.open('', '_blank', 'width=960,height=700');
+                if (!win) { showToast('Allow popups to print the certificate.', true); return; }
+                win.document.write(`<!DOCTYPE html><html><head><title>Certificate - ${escapeHtml(en.name)}</title><style>body{font-family:Georgia,serif;background:#F3F5F7;padding:30px;display:flex;justify-content:center;} .cert{background:#fff;border:12px double #0F5132;outline:2px solid #B48A2C;outline-offset:-18px;padding:48px 60px;max-width:860px;width:100%;text-align:center;color:#1E293B;} .cert img{height:72px;margin-bottom:10px;} h1{color:#0F5132;font-size:34px;letter-spacing:1px;margin:8px 0 4px;} .sub{color:#B48A2C;text-transform:uppercase;letter-spacing:3px;font-size:13px;font-weight:bold;margin-bottom:24px;} .name{font-size:32px;color:#0B3B24;border-bottom:2px solid #B48A2C;display:inline-block;padding:4px 28px;margin:14px 0;} .course{font-size:21px;font-weight:bold;color:#111827;margin:10px 0 22px;} .foot{display:flex;justify-content:space-between;margin-top:42px;padding-top:14px;border-top:1px solid #CBD5E1;font-size:14px;color:#475569;} @media print{body{background:#fff;padding:0;} button{display:none;}}</style></head><body><div class="cert"><img src="${location.origin}/assets/logo.png" alt="${escapeHtml(schoolName)}"><h1>Certificate of Completion</h1><div class="sub">${escapeHtml(schoolName)}</div><p>This is to certify that</p><div class="name">${escapeHtml(en.name)}</div><p>has successfully completed the course of study in</p><div class="course">${escapeHtml(en.course)}</div><p style="font-size:14px;color:#475569;">We pray Allah grants you beneficial knowledge and continuous growth in faith.</p><div class="foot"><div><strong>Date:</strong> ${escapeHtml(today)}</div><div><strong>Authorized By:</strong> Academic Dean, ${escapeHtml(schoolName)}</div></div><p style="margin-top:26px;"><button onclick="window.print()" style="padding:10px 24px;background:#0F5132;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:15px;">Print / Save as PDF</button></p></div></body></html>`);
+                win.document.close();
+                return;
+            }
             if (acceptWaBtn) {
                 const id = acceptWaBtn.dataset.acceptWa;
                 const en = state.enrollments.find(item => item.id === id);
@@ -1125,20 +1253,55 @@
             }
         });
 
+        document.getElementById('search-questions')?.addEventListener('input', (e) => {
+            filters.qQuery = e.target.value.trim().toLowerCase();
+            renderAdminLists();
+        });
+        document.querySelectorAll('[data-qfilter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-qfilter]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filters.qStatus = btn.dataset.qfilter;
+                renderAdminLists();
+            });
+        });
+        document.getElementById('search-enrollments')?.addEventListener('input', (e) => {
+            filters.eQuery = e.target.value.trim().toLowerCase();
+            renderAdminLists();
+        });
+        document.querySelectorAll('[data-efilter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-efilter]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filters.eStatus = btn.dataset.efilter;
+                renderAdminLists();
+            });
+        });
+
         async function createDoc(form, colName, buildPayload) {
             const fb = window.shafiiFirebase;
             const btn = form.querySelector('button[type="submit"]');
-            const origText = btn.textContent;
+            const origText = editConfigs[colName]?.btnText || btn.textContent;
+            const editId = editingId[colName];
             btn.disabled = true;
-            btn.textContent = 'Saving...';
+            btn.textContent = editId ? 'Updating...' : 'Saving...';
             try {
                 const payload = buildPayload();
-                payload.createdAt = fb.serverTimestamp();
-                const ref = await fb.addDoc(fb.collection(fb.db, colName), payload);
-                state[colName].unshift({ id: ref.id, ...payload });
+                if (editId) {
+                    payload.updatedAt = fb.serverTimestamp();
+                    await fb.updateDoc(fb.doc(fb.db, colName, editId), payload);
+                    const idx = state[colName].findIndex(item => item.id === editId);
+                    if (idx !== -1) state[colName][idx] = { ...state[colName][idx], ...payload };
+                    editingId[colName] = null;
+                    showToast('Updated in Cloud Firestore!');
+                } else {
+                    payload.createdAt = fb.serverTimestamp();
+                    const ref = await fb.addDoc(fb.collection(fb.db, colName), payload);
+                    state[colName].unshift({ id: ref.id, ...payload });
+                    showToast('Saved to Cloud Firestore!');
+                }
                 form.reset();
                 renderAdminLists();
-                showToast('Saved to Cloud Firestore!');
             } catch (err) {
                 showToast('Save failed: ' + err.message, true);
             } finally {
